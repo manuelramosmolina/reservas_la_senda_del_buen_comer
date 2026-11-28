@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\EstadoReserva;
+use App\Models\DiaBloqueado;
+use App\Models\Mesa;
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Reglas de disponibilidad: qué días y turnos se pueden reservar
+ * y qué mesas quedan libres. No escribe nada en la base de datos.
+ *
+ * Modelo simplificado: una reserva ocupa sus mesas durante TODO el turno.
+ */
+class DisponibilidadService
+{
+    /** Motivo por el que el restaurante no abre ese día, o null si abre. */
+    public function motivoCierre(CarbonInterface $fecha): ?string
+    {
+        if (in_array($fecha->dayOfWeekIso, config('restaurante.dias_cerrados'), true)) {
+            return 'El restaurante cierra ese día de la semana.';
+        }
+
+        $bloqueo = DiaBloqueado::whereDate('fecha', $fecha->toDateString())->first();
+        if ($bloqueo) {
+            return 'El restaurante permanece cerrado ese día'
+                .($bloqueo->motivo ? " ({$bloqueo->motivo})." : '.');
+        }
+
+        return null;
+    }
+
+    /** Turnos disponibles ese día: ['comida' => ['13:00','16:00'], ...]. Vacío si cierra. */
+    public function turnosDeFecha(CarbonInterface $fecha): array
+    {
+        if ($this->motivoCierre($fecha) !== null) {
+            return [];
+        }
+
+        return config('restaurante.horarios.'.$fecha->dayOfWeekIso, []);
+    }
+
+    /**
+     * Valida las reglas de la solicitud (no mira mesas).
+     * Devuelve [campo, mensaje] si hay error, o null si es válida.
+     */
+    public function validarSolicitud(CarbonInterface $fecha, string $turno, string $hora, int $comensales): ?array
+    {
+        $hoy = Carbon::today();
+
+        if ($fecha->copy()->startOfDay()->lt($hoy)) {
+            return ['fecha', 'No se puede reservar en una fecha pasada.'];
+        }
+
+        $limite = config('restaurante.dias_antelacion');
+        if ($fecha->copy()->startOfDay()->gt($hoy->copy()->addDays($limite))) {
+            return ['fecha', "Solo se puede reservar con un máximo de {$limite} días de antelación."];
+        }
+
+        $max = config('restaurante.max_comensales');
+        if ($comensales < 1 || $comensales > $max) {
+            return ['comensales', "El número de comensales debe estar entre 1 y {$max}."];
+        }
+
+        if ($motivo = $this->motivoCierre($fecha)) {
+            return ['fecha', $motivo];
+        }
+
+        $turnos = $this->turnosDeFecha($fecha);
+        if (! isset($turnos[$turno])) {
+            return ['turno', 'Ese turno no está disponible para la fecha elegida.'];
+        }
+
+        [$inicio, $fin] = $turnos[$turno];
+        if ($hora < $inicio || $hora > $fin) {
+            return ['hora', "La hora debe estar entre las {$inicio} y las {$fin}."];
+        }
+
+        return null;
+    }
+
+    /** IDs de mesas ocupadas por reservas pendientes o confirmadas en ese turno. */
+    public function mesasOcupadasIds(CarbonInterface $fecha, string $turno): Collection
+    {
+        return DB::table('mesa_reserva')
+            ->join('reservas', 'reservas.id', '=', 'mesa_reserva.reserva_id')
+            ->whereDate('reservas.fecha', $fecha->toDateString())
+            ->where('reservas.turno', $turno)
+            ->whereIn('reservas.estado', EstadoReserva::ocupantes())
+            ->pluck('mesa_reserva.mesa_id');
+    }
+
+    /** Mesas activas y libres de una zona, de menor a mayor capacidad. */
+    public function mesasLibres(CarbonInterface $fecha, string $turno, string $zona): Collection
+    {
+        return Mesa::where('activa', true)
+            ->where('zona', $zona)
+            ->whereNotIn('id', $this->mesasOcupadasIds($fecha, $turno))
+            ->orderBy('capacidad')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * Elige mesas para el grupo:
+     *  1) la mesa libre más pequeña donde quepan;
+     *  2) si no hay ninguna, une mesas de la misma zona (las mayores primero).
+     * Devuelve null si no hay hueco.
+     */
+    public function asignarMesas(CarbonInterface $fecha, string $turno, int $comensales, string $zona): ?Collection
+    {
+        $libres = $this->mesasLibres($fecha, $turno, $zona);
+
+        $unica = $libres->first(fn (Mesa $m) => $m->capacidad >= $comensales);
+        if ($unica) {
+            return collect([$unica]);
+        }
+
+        $seleccion = collect();
+        $capacidad = 0;
+        foreach ($libres->sortByDesc('capacidad') as $mesa) {
+            $seleccion->push($mesa);
+            $capacidad += $mesa->capacidad;
+            if ($capacidad >= $comensales) {
+                return $seleccion;
+            }
+        }
+
+        return null;
+    }
+
+    public function hayDisponibilidad(CarbonInterface $fecha, string $turno, int $comensales, string $zona): bool
+    {
+        return $this->asignarMesas($fecha, $turno, $comensales, $zona) !== null;
+    }
+}

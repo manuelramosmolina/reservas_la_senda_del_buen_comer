@@ -22,6 +22,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'rol',
+        'telefono'
     ];
 
     /**
@@ -46,4 +48,14 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function reservas()
+    {
+        return $this->hasMany(Reserva::class);
+    }
+
+    public function esAdmin(): bool
+    {
+        return $this->rol === 'admin';
+}
 }
