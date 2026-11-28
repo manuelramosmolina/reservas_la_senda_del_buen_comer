@@ -86,6 +86,7 @@ class ReservaController extends Controller
             'reserva' => $reserva,
             'otras' => $otras->take(5),
             'totalOtras' => $otras->count(),
+            'ausencias' => $otras->filter(fn (Reserva $r) => $r->estado === EstadoReserva::NoPresentado)->count(),
         ]);
     }
 
@@ -97,6 +98,7 @@ class ReservaController extends Controller
                 EstadoReserva::Confirmada->value,
                 EstadoReserva::Rechazada->value,
                 EstadoReserva::Cancelada->value,
+                EstadoReserva::NoPresentado->value,
             ])],
         ]);
 

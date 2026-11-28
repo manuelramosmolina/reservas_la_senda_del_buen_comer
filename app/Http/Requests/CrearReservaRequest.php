@@ -50,7 +50,7 @@ class CrearReservaRequest extends FormRequest
             'comensales.required' => 'Indica el número de comensales.',
             'comensales.integer' => 'El número de comensales debe ser un número entero.',
             'comensales.min' => 'Debe haber al menos 1 comensal.',
-            'comensales.max' => "Como máximo {$max} comensales. Para grupos mayores, llámanos.",
+            'comensales.max' => "Como máximo {$max} comensales. Para grupos mayores, llámanos al ".config('restaurante.telefono').'.',
             'zona.required' => 'Elige una zona.',
             'zona.in' => 'La zona no es válida.',
             'notas.max' => 'Las notas no pueden superar los 500 caracteres.',

@@ -80,7 +80,36 @@ class DisponibilidadService
             return ['hora', "La hora debe estar entre las {$inicio} y las {$fin}."];
         }
 
+        // Para hoy, la hora tiene que quedar a un mínimo de minutos vista
+        $minimo = config('restaurante.minutos_minimos_antelacion', 0);
+        if (Carbon::parse($fecha->toDateString().' '.$hora)->lt(now()->addMinutes($minimo))) {
+            return ['hora', "Esa hora ya ha pasado o está demasiado cerca. Reserva con al menos {$minimo} minutos de antelación."];
+        }
+
         return null;
+    }
+
+    /**
+     * Si no hay hueco, busca otras opciones el mismo día:
+     * otra zona en el mismo turno y cualquier zona en el otro turno.
+     * Devuelve textos como "interior (comida)".
+     */
+    public function alternativas(CarbonInterface $fecha, string $turno, int $comensales, string $zona): array
+    {
+        $opciones = [];
+
+        foreach (array_keys($this->turnosDeFecha($fecha)) as $otroTurno) {
+            foreach (config('restaurante.zonas') as $otraZona) {
+                if ($otroTurno === $turno && $otraZona === $zona) {
+                    continue; // es la opción que ya está llena
+                }
+                if ($this->hayDisponibilidad($fecha, $otroTurno, $comensales, $otraZona)) {
+                    $opciones[] = "{$otraZona} ({$otroTurno})";
+                }
+            }
+        }
+
+        return $opciones;
     }
 
     /** IDs de mesas ocupadas por reservas pendientes o confirmadas en ese turno. */

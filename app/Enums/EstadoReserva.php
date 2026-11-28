@@ -8,6 +8,7 @@ enum EstadoReserva: string
     case Confirmada = 'confirmada';
     case Rechazada = 'rechazada';
     case Cancelada = 'cancelada';
+    case NoPresentado = 'ausente'; // confirmada, pero el cliente no vino
 
     /** Estados en los que la reserva ocupa mesa. */
     public function ocupaMesa(): bool
@@ -20,8 +21,8 @@ enum EstadoReserva: string
     {
         return match ($this) {
             self::Pendiente => in_array($nuevo, [self::Confirmada, self::Rechazada, self::Cancelada], true),
-            self::Confirmada => $nuevo === self::Cancelada,
-            default => false, // rechazada y cancelada son estados finales
+            self::Confirmada => in_array($nuevo, [self::Cancelada, self::NoPresentado], true),
+            default => false, // rechazada, cancelada y no presentado son estados finales
         };
     }
 
@@ -33,6 +34,7 @@ enum EstadoReserva: string
             self::Confirmada => 'Confirmada',
             self::Rechazada => 'Rechazada',
             self::Cancelada => 'Cancelada',
+            self::NoPresentado => 'No presentado',
         };
     }
 
@@ -44,6 +46,7 @@ enum EstadoReserva: string
             self::Confirmada => 'success',
             self::Rechazada => 'danger',
             self::Cancelada => 'secondary',
+            self::NoPresentado => 'dark',
         };
     }
 

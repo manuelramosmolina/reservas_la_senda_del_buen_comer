@@ -144,6 +144,27 @@ class ReservaClienteTest extends TestCase
         $this->assertSame(EstadoReserva::Pendiente, $reserva->fresh()->estado);
     }
 
+    public function test_no_se_cancela_online_con_menos_de_2_horas(): void
+    {
+        $reserva = app(ReservaService::class)->crear($this->cliente, $this->datos()); // 01/12 14:00
+
+        Carbon::setTestNow('2026-12-01 12:30:00'); // falta hora y media
+
+        $this->actingAs($this->cliente)
+            ->patch("/reservas/{$reserva->id}/cancelar")
+            ->assertSessionHas('error');
+
+        $this->assertSame(EstadoReserva::Pendiente, Reserva::find($reserva->id)->estado);
+    }
+
+    public function test_el_formulario_muestra_las_politicas(): void
+    {
+        $this->actingAs($this->cliente)
+            ->get('/reservas/nueva')
+            ->assertSee('Antes de reservar, ten en cuenta')
+            ->assertSee('15 minutos');
+    }
+
     public function test_no_se_cancela_una_reserva_pasada(): void
     {
         $reserva = app(ReservaService::class)->crear($this->cliente, $this->datos());

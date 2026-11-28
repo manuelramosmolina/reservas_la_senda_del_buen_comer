@@ -9,8 +9,15 @@
 */
 
 return [
+    'telefono' => '626 70 21 86',
+
     'max_comensales' => 10,
     'dias_antelacion' => 30,
+
+    // Políticas de reserva (se muestran al cliente y algunas se aplican en el código)
+    'minutos_cortesia' => 15,          // tiempo que se guarda la mesa si el cliente llega tarde
+    'horas_minimas_cancelacion' => 2,  // el cliente puede cancelar online hasta X horas antes
+    'minutos_minimos_antelacion' => 30, // no se reserva para dentro de menos de X minutos
 
     'zonas' => ['interior', 'terraza'],
 

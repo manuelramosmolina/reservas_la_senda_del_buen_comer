@@ -87,7 +87,9 @@ class ReservaController extends Controller
         abort_unless($reserva->user_id === $request->user()->id, 403);
 
         if (! $reserva->esCancelable()) {
-            return back()->with('error', 'Esta reserva ya no se puede cancelar.');
+            return back()->with('error', 'Esta reserva ya no se puede cancelar online (solo hasta '
+                .config('restaurante.horas_minimas_cancelacion').' horas antes). Llámanos al '
+                .config('restaurante.telefono').'.');
         }
 
         $this->reservas->cambiarEstado($reserva, EstadoReserva::Cancelada);

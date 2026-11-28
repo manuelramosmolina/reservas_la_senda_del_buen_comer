@@ -8,10 +8,24 @@
         <div class="card shadow-sm">
             <div class="card-body p-4">
                 <h1 class="h4 mb-1">Reservar mesa</h1>
-                <p class="text-muted small mb-4">
+                <p class="text-muted small mb-3">
                     Abrimos de martes a domingo. Puedes reservar con hasta
                     {{ config('restaurante.dias_antelacion') }} días de antelación.
                 </p>
+
+                {{-- Políticas de reserva --}}
+                <details class="border rounded bg-light px-3 py-2 mb-4 small">
+                    <summary class="fw-semibold">Antes de reservar, ten en cuenta</summary>
+                    <ul class="mb-1 mt-2 ps-3">
+                        <li>Los niños y bebés también cuentan como comensales. Si necesitas trona, indícalo en las notas.</li>
+                        <li>Guardamos la mesa {{ config('restaurante.minutos_cortesia') }} minutos. Si vas a llegar más tarde, llámanos.</li>
+                        <li>Puedes cancelar desde "Mis reservas" hasta {{ config('restaurante.horas_minimas_cancelacion') }} horas antes.
+                            Después, avísanos por teléfono.</li>
+                        <li>Para grupos de más de {{ $maxComensales }} personas o celebraciones, llámanos al
+                            <a href="tel:+34{{ str_replace(' ', '', config('restaurante.telefono')) }}">{{ config('restaurante.telefono') }}</a>.</li>
+                        <li>Tu reserva queda <strong>pendiente</strong> hasta que el restaurante la confirme.</li>
+                    </ul>
+                </details>
 
                 <form action="{{ route('cliente.reservas.store') }}" method="POST" id="form-reserva" novalidate>
                     @csrf

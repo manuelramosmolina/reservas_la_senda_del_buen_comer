@@ -161,6 +161,42 @@ class AdminReservaTest extends TestCase
             ->assertSee('cerrado'); // lunes 30/11 dentro de la tira
     }
 
+    public function test_no_presentado_solo_despues_de_la_hora(): void
+    {
+        $r = $this->reserva(); // 01/12 14:00
+        $this->servicio->cambiarEstado($r, EstadoReserva::Confirmada);
+
+        // Antes de la hora: no se permite
+        $this->actingAs($this->admin)
+            ->patch("/admin/reservas/{$r->id}/estado", ['estado' => 'ausente'])
+            ->assertSessionHas('error');
+        $this->assertSame(EstadoReserva::Confirmada, $r->fresh()->estado);
+
+        // Pasada la hora: sí, y la ficha del cliente lo recuerda en su próxima reserva
+        Carbon::setTestNow('2026-12-01 14:30:00');
+        $this->actingAs($this->admin)
+            ->patch("/admin/reservas/{$r->id}/estado", ['estado' => 'ausente'])
+            ->assertSessionHas('success');
+        $this->assertSame(EstadoReserva::NoPresentado, $r->fresh()->estado);
+
+        $nueva = $this->reserva(['fecha' => '2026-12-04']);
+        $this->actingAs($this->admin)
+            ->get("/admin/reservas/{$nueva->id}")
+            ->assertSee('No se presentó en 1 reserva(s)');
+    }
+
+    public function test_no_presentado_libera_la_mesa(): void
+    {
+        $r = $this->reserva(['comensales' => 4]); // llena la terraza
+        $this->servicio->cambiarEstado($r, EstadoReserva::Confirmada);
+
+        Carbon::setTestNow('2026-12-01 14:20:00');
+        $this->servicio->cambiarEstado($r, EstadoReserva::NoPresentado);
+
+        // La mesa vuelve a estar libre para el resto del turno
+        $this->assertNotNull($this->reserva(['hora' => '15:00'])->id);
+    }
+
     public function test_estado_no_valido(): void
     {
         $r = $this->reserva();

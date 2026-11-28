@@ -29,9 +29,23 @@ class Reserva extends Model
         return $this->belongsToMany(Mesa::class, 'mesa_reserva');
     }
 
-    /** El cliente puede cancelarla si sigue activa y no es de un día pasado. */
+    /** Fecha y hora de la reserva juntas. */
+    public function momento(): \Carbon\Carbon
+    {
+        return \Carbon\Carbon::parse($this->fecha->format('Y-m-d').' '.$this->hora);
+    }
+
+    /** El cliente puede cancelarla online si sigue activa y faltan al menos X horas. */
     public function esCancelable(): bool
     {
-        return $this->estado->ocupaMesa() && $this->fecha->gte(today());
+        $limite = $this->momento()->subHours(config('restaurante.horas_minimas_cancelacion'));
+
+        return $this->estado->ocupaMesa() && now()->lt($limite);
+    }
+
+    /** El admin puede marcarla como "no presentado" si estaba confirmada y ya pasó la hora. */
+    public function puedeMarcarseNoPresentado(): bool
+    {
+        return $this->estado === EstadoReserva::Confirmada && now()->gte($this->momento());
     }
 }

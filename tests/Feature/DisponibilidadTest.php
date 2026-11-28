@@ -143,6 +143,32 @@ class DisponibilidadTest extends TestCase
         $this->assertNotNull($otra->id);
     }
 
+    public function test_sin_hueco_sugiere_alternativas(): void
+    {
+        // Llenamos la única mesa de terraza en la comida
+        $this->reservas->crear($this->user, $this->datos(['zona' => 'terraza', 'comensales' => 4]));
+
+        try {
+            $this->reservas->crear($this->user, $this->datos(['zona' => 'terraza', 'comensales' => 2]));
+            $this->fail('Se esperaba una ValidationException');
+        } catch (ValidationException $e) {
+            $mensaje = $e->errors()['comensales'][0];
+            $this->assertStringContainsString('interior (comida)', $mensaje);
+            $this->assertStringContainsString('terraza (cena)', $mensaje);
+        }
+    }
+
+    public function test_no_se_reserva_una_hora_ya_pasada_o_demasiado_cercana(): void
+    {
+        Carbon::setTestNow('2026-12-01 14:00:00'); // martes, durante la comida
+
+        $this->assertRechaza(['hora' => '13:30'], 'hora'); // ya pasó
+        $this->assertRechaza(['hora' => '14:15'], 'hora'); // faltan menos de 30 min
+
+        $reserva = $this->reservas->crear($this->user, $this->datos(['hora' => '15:00']));
+        $this->assertNotNull($reserva->id);
+    }
+
     public function test_cancelar_libera_la_mesa(): void
     {
         $r = $this->reservas->crear($this->user, $this->datos(['zona' => 'terraza', 'comensales' => 4]));

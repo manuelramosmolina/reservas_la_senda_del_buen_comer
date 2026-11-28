@@ -44,9 +44,13 @@ class ReservaService
             $mesas = $this->disponibilidad->asignarMesas($fecha, $datos['turno'], $comensales, $datos['zona']);
 
             if ($mesas === null) {
-                throw ValidationException::withMessages([
-                    'comensales' => 'No quedan mesas disponibles para ese turno y zona. Prueba otra zona, turno o fecha.',
-                ]);
+                $alternativas = $this->disponibilidad->alternativas($fecha, $datos['turno'], $comensales, $datos['zona']);
+                $mensaje = "No quedan mesas en {$datos['zona']} para la {$datos['turno']} de ese día.";
+                $mensaje .= $alternativas
+                    ? ' Sí hay sitio en: '.implode(', ', $alternativas).'.'
+                    : ' Ese día está completo; prueba otra fecha.';
+
+                throw ValidationException::withMessages(['comensales' => $mensaje]);
             }
 
             $reserva = Reserva::create([
@@ -71,7 +75,13 @@ class ReservaService
     {
         if (! $reserva->estado->puedePasarA($nuevo)) {
             throw ValidationException::withMessages([
-                'estado' => "No se puede pasar de {$reserva->estado->value} a {$nuevo->value}.",
+                'estado' => "No se puede pasar de «{$reserva->estado->etiqueta()}» a «{$nuevo->etiqueta()}».",
+            ]);
+        }
+
+        if ($nuevo === EstadoReserva::NoPresentado && ! $reserva->puedeMarcarseNoPresentado()) {
+            throw ValidationException::withMessages([
+                'estado' => 'Todavía no ha llegado la hora de la reserva.',
             ]);
         }
 

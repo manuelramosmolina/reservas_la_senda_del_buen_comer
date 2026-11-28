@@ -72,6 +72,12 @@
                     @endif
                     <div class="text-break"><a href="mailto:{{ $reserva->user->email }}">{{ $reserva->user->email }}</a></div>
 
+                    @if ($ausencias)
+                        <div class="alert alert-warning small py-2 mt-3 mb-0">
+                            No se presentó en {{ $ausencias }} reserva(s) anterior(es).
+                        </div>
+                    @endif
+
                     <h3 class="h6 mt-4">Otras reservas ({{ $totalOtras }})</h3>
                     @if ($otras->isEmpty())
                         <p class="small text-muted mb-0">Es su primera reserva.</p>
