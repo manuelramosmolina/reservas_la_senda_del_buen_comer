@@ -25,6 +25,28 @@ enum EstadoReserva: string
         };
     }
 
+    /** Texto para mostrar al usuario. */
+    public function etiqueta(): string
+    {
+        return match ($this) {
+            self::Pendiente => 'Pendiente',
+            self::Confirmada => 'Confirmada',
+            self::Rechazada => 'Rechazada',
+            self::Cancelada => 'Cancelada',
+        };
+    }
+
+    /** Color de la etiqueta (clases de Bootstrap). */
+    public function color(): string
+    {
+        return match ($this) {
+            self::Pendiente => 'warning',
+            self::Confirmada => 'success',
+            self::Rechazada => 'danger',
+            self::Cancelada => 'secondary',
+        };
+    }
+
     /** Valores que ocupan mesa, para usar en consultas. */
     public static function ocupantes(): array
     {

@@ -28,4 +28,10 @@ class Reserva extends Model
     {
         return $this->belongsToMany(Mesa::class, 'mesa_reserva');
     }
+
+    /** El cliente puede cancelarla si sigue activa y no es de un día pasado. */
+    public function esCancelable(): bool
+    {
+        return $this->estado->ocupaMesa() && $this->fecha->gte(today());
+    }
 }

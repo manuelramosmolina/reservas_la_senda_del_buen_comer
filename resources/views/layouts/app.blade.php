@@ -25,6 +25,7 @@
                     @if (auth()->user()->esAdmin())
                         <li class="nav-item"><a class="nav-link" href="{{ route('admin.dashboard') }}">Panel admin</a></li>
                     @else
+                        <li class="nav-item"><a class="nav-link" href="{{ route('cliente.reservas.create') }}">Reservar</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ route('cliente.dashboard') }}">Mis reservas</a></li>
                     @endif
                 @endauth

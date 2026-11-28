@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Controllers\Cliente;
+
+use App\Enums\EstadoReserva;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\CrearReservaRequest;
+use App\Models\DiaBloqueado;
+use App\Models\Reserva;
+use App\Services\ReservaService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class ReservaController extends Controller
+{
+    public function __construct(private ReservaService $reservas)
+    {
+    }
+
+    /** Listado de las reservas del cliente: próximas e historial. */
+    public function index(Request $request): View
+    {
+        $todas = $request->user()->reservas()->with('mesas')->get();
+        $hoy = today();
+
+        $proximas = $todas
+            ->filter(fn (Reserva $r) => $r->fecha->gte($hoy))
+            ->sortBy(fn (Reserva $r) => $r->fecha->format('Y-m-d').' '.$r->hora);
+
+        $historial = $todas
+            ->filter(fn (Reserva $r) => $r->fecha->lt($hoy))
+            ->sortByDesc(fn (Reserva $r) => $r->fecha->format('Y-m-d').' '.$r->hora);
+
+        return view('cliente.reservas.index', compact('proximas', 'historial'));
+    }
+
+    /** Formulario de nueva reserva. */
+    public function create(): View
+    {
+        $hoy = today();
+        $limite = $hoy->copy()->addDays(config('restaurante.dias_antelacion'));
+
+        // Datos para que el formulario solo ofrezca turnos y horas válidos
+        $bloqueados = DiaBloqueado::whereBetween('fecha', [$hoy->toDateString(), $limite->toDateString()])
+            ->get()
+            ->map(fn (DiaBloqueado $d) => $d->fecha->format('Y-m-d'))
+            ->values();
+
+        return view('cliente.reservas.crear', [
+            'fechaMin' => $hoy->toDateString(),
+            'fechaMax' => $limite->toDateString(),
+            'horarios' => config('restaurante.horarios'),
+            'diasCerrados' => config('restaurante.dias_cerrados'),
+            'bloqueados' => $bloqueados,
+            'zonas' => config('restaurante.zonas'),
+            'maxComensales' => config('restaurante.max_comensales'),
+        ]);
+    }
+
+    /** Guarda la reserva. Si no hay mesa o incumple una regla, ReservaService
+     *  lanza ValidationException y Laravel vuelve al formulario con el error. */
+    public function store(CrearReservaRequest $request): RedirectResponse
+    {
+        $reserva = $this->reservas->crear($request->user(), $request->validated());
+
+        return redirect()
+            ->route('cliente.dashboard')
+            ->with('success', 'Reserva enviada para el '.$reserva->fecha->format('d/m/Y')
+                ." a las {$reserva->hora}. Te avisaremos cuando el restaurante la confirme.");
+    }
+
+    /** Cancela una reserva propia. */
+    public function cancelar(Request $request, Reserva $reserva): RedirectResponse
+    {
+        // Un cliente solo puede tocar sus propias reservas
+        abort_unless($reserva->user_id === $request->user()->id, 403);
+
+        if (! $reserva->esCancelable()) {
+            return back()->with('error', 'Esta reserva ya no se puede cancelar.');
+        }
+
+        $this->reservas->cambiarEstado($reserva, EstadoReserva::Cancelada);
+
+        return back()->with('success', 'Reserva cancelada.');
+    }
+}

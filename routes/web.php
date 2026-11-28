@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Cliente\ReservaController;
 use Illuminate\Support\Facades\Route;
 
 // ---------- Públicas ----------
@@ -26,8 +27,12 @@ Route::middleware('auth')->group(function () {
         return redirect()->route(auth()->user()->esAdmin() ? 'admin.dashboard' : 'cliente.dashboard');
     })->name('dashboard');
 
-    // Zona del cliente (en el paso 4 aquí irán las reservas)
-    Route::view('/mis-reservas', 'cliente.dashboard')->name('cliente.dashboard');
+    // Zona del cliente: sus reservas
+    Route::get('/mis-reservas', [ReservaController::class, 'index'])->name('cliente.dashboard');
+    Route::get('/reservas/nueva', [ReservaController::class, 'create'])->name('cliente.reservas.create');
+    Route::post('/reservas', [ReservaController::class, 'store'])->name('cliente.reservas.store');
+    Route::patch('/reservas/{reserva}/cancelar', [ReservaController::class, 'cancelar'])
+        ->name('cliente.reservas.cancelar');
 });
 
 // ---------- Solo administradores ----------
