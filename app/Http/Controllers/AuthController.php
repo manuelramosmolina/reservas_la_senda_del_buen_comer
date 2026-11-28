@@ -54,6 +54,7 @@ class AuthController extends Controller
             'telefono' => $datos['telefono'] ?? null,
             'password' => $datos['password'], // se cifra con el cast "hashed" del modelo
             'rol' => 'cliente',
+            'privacidad_aceptada_at' => now(), // prueba del consentimiento (art. 7 RGPD)
         ]);
 
         Auth::login($user);

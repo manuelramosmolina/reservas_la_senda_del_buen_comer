@@ -27,6 +27,7 @@ class RegistroRequest extends FormRequest
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'telefono' => ['nullable', 'regex:/^(\+34)?[6789][0-9]{8}$/'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'acepto_privacidad' => ['accepted'],
         ];
     }
 
@@ -42,6 +43,7 @@ class RegistroRequest extends FormRequest
             'password.required' => 'Introduce una contraseña.',
             'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
             'password.confirmed' => 'Las contraseñas no coinciden.',
+            'acepto_privacidad.accepted' => 'Debes aceptar la política de privacidad para crear la cuenta.',
         ];
     }
 }

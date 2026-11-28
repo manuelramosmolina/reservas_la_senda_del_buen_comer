@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Route;
 // ---------- Públicas ----------
 Route::view('/', 'inicio')->name('inicio');
 
+// Textos legales (LSSI y RGPD)
+Route::view('/aviso-legal', 'legal.aviso')->name('legal.aviso');
+Route::view('/privacidad', 'legal.privacidad')->name('legal.privacidad');
+Route::view('/cookies', 'legal.cookies')->name('legal.cookies');
+
 // ---------- Solo invitados (sin sesión) ----------
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

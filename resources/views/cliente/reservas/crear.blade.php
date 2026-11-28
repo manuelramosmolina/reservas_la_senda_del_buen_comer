@@ -90,6 +90,10 @@
                                       placeholder="Alergias, trona para bebé, celebración..."
                                       class="form-control @error('notas') is-invalid @enderror">{{ old('notas') }}</textarea>
                             @error('notas') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            <div class="form-text">
+                                Si nos indicas alergias o intolerancias, solo las usaremos para preparar tu servicio.
+                                <a href="{{ route('legal.privacidad') }}" target="_blank">Más información</a>.
+                            </div>
                         </div>
                     </div>
 

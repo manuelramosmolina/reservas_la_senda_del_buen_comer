@@ -47,6 +47,20 @@
                         </div>
                     </div>
 
+                    <div class="form-check mb-3">
+                        <input class="form-check-input @error('acepto_privacidad') is-invalid @enderror" type="checkbox"
+                               id="acepto_privacidad" name="acepto_privacidad" value="1" @checked(old('acepto_privacidad')) required>
+                        <label class="form-check-label small" for="acepto_privacidad">
+                            He leído y acepto la <a href="{{ route('legal.privacidad') }}" target="_blank">política de privacidad</a>.
+                        </label>
+                        @error('acepto_privacidad') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <p class="small text-muted">
+                        Responsable: Restaurante Camino de la Huerta. Finalidad: gestionar tu cuenta y tus reservas.
+                        Puedes acceder, rectificar o suprimir tus datos, como se explica en la política de privacidad.
+                    </p>
+
                     <button type="submit" class="btn btn-warning w-100">Registrarme</button>
                 </form>
 

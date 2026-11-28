@@ -65,6 +65,11 @@
 <footer class="bg-dark text-light py-3 mt-auto">
     <div class="container small text-center">
         <div>Restaurante Camino de la Huerta · Carretera de Íllora 65, Alomartes (Granada)</div>
+        <nav class="my-1" aria-label="Información legal">
+            <a href="{{ route('legal.aviso') }}" class="link-light link-underline-opacity-0 mx-2">Aviso legal</a>
+            <a href="{{ route('legal.privacidad') }}" class="link-light link-underline-opacity-0 mx-2">Privacidad</a>
+            <a href="{{ route('legal.cookies') }}" class="link-light link-underline-opacity-0 mx-2">Cookies</a>
+        </nav>
         <div class="text-secondary">Proyecto de fin de grado DAW · datos de ejemplo</div>
     </div>
 </footer>
