@@ -12,8 +12,10 @@ use Illuminate\Validation\ValidationException;
 
 class ReservaService
 {
-    public function __construct(private DisponibilidadService $disponibilidad)
-    {
+    public function __construct(
+        private DisponibilidadService $disponibilidad,
+        private NotificadorReservas $notificador,
+    ) {
     }
 
     /**
@@ -37,7 +39,7 @@ class ReservaService
             throw ValidationException::withMessages([$campo => $mensaje]);
         }
 
-        return DB::transaction(function () use ($user, $datos, $fecha, $comensales) {
+        $reserva = DB::transaction(function () use ($user, $datos, $fecha, $comensales) {
             // Serializa las reservas concurrentes (en MySQL/InnoDB bloquea las filas)
             Mesa::where('activa', true)->lockForUpdate()->get();
 
@@ -68,6 +70,11 @@ class ReservaService
 
             return $reserva->load('mesas');
         });
+
+        // Fuera de la transacción: el email no debe bloquear las mesas ni deshacer la reserva
+        $this->notificador->recibida($reserva);
+
+        return $reserva;
     }
 
     /** Cambia el estado respetando las transiciones permitidas. */
@@ -86,6 +93,8 @@ class ReservaService
         }
 
         $reserva->update(['estado' => $nuevo]);
+
+        $this->notificador->cambioDeEstado($reserva);
 
         return $reserva;
     }
