@@ -18,4 +18,12 @@ class Mesa extends Model
     {
         return $this->belongsToMany(Reserva::class, 'mesa_reserva');
     }
+
+    /** Reservas pendientes o confirmadas de hoy en adelante que usan esta mesa. */
+    public function reservasFuturasActivas(): BelongsToMany
+    {
+        return $this->reservas()
+            ->whereIn('estado', \App\Enums\EstadoReserva::ocupantes())
+            ->whereDate('fecha', '>=', today()->toDateString());
+    }
 }

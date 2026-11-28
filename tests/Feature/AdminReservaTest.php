@@ -117,6 +117,50 @@ class AdminReservaTest extends TestCase
         $this->assertSame(EstadoReserva::Rechazada, $r->fresh()->estado);
     }
 
+    public function test_admin_abre_la_ficha_de_una_reserva(): void
+    {
+        $r = $this->reserva(['notas' => 'Mesa junto a la ventana']);
+
+        $this->actingAs($this->admin)
+            ->get("/admin/reservas/{$r->id}")
+            ->assertOk()
+            ->assertSee('Ana Cliente')
+            ->assertSee('Mesa junto a la ventana')
+            ->assertSee('Confirmar');
+    }
+
+    public function test_cliente_no_abre_fichas_del_admin(): void
+    {
+        $r = $this->reserva();
+
+        $this->actingAs($this->cliente)->get("/admin/reservas/{$r->id}")->assertForbidden();
+    }
+
+    public function test_filtros_de_un_clic(): void
+    {
+        $this->reserva(['notas' => 'RESERVA-COMIDA']);
+        $this->reserva(['turno' => 'cena', 'hora' => '21:00', 'notas' => 'RESERVA-CENA']);
+
+        $this->actingAs($this->admin)
+            ->get('/admin?fecha=2026-12-01&turno=cena')
+            ->assertOk()
+            ->assertSee('RESERVA-CENA')
+            ->assertDontSee('RESERVA-COMIDA');
+
+        $this->actingAs($this->admin)
+            ->get('/admin?fecha=2026-12-01&estado=confirmada')
+            ->assertOk()
+            ->assertDontSee('RESERVA-CENA');
+    }
+
+    public function test_tira_de_dias_marca_el_lunes_cerrado(): void
+    {
+        $this->actingAs($this->admin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('cerrado'); // lunes 30/11 dentro de la tira
+    }
+
     public function test_estado_no_valido(): void
     {
         $r = $this->reserva();

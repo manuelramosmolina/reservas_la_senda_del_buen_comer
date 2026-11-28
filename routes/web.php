@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\DiaBloqueadoController;
+use App\Http\Controllers\Admin\MesaController;
 use App\Http\Controllers\Admin\ReservaController as AdminReservaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Cliente\ReservaController;
@@ -43,6 +45,16 @@ Route::middleware(['auth', 'admin'])
     ->group(function () {
         // Reservas de un día (por defecto hoy) + pendientes de revisar
         Route::get('/', [AdminReservaController::class, 'index'])->name('dashboard');
+        Route::get('/reservas/{reserva}', [AdminReservaController::class, 'show'])->name('reservas.show');
         Route::patch('/reservas/{reserva}/estado', [AdminReservaController::class, 'cambiarEstado'])
             ->name('reservas.estado');
+
+        // Mesas: no se borran (tienen historial de reservas), se desactivan
+        Route::resource('mesas', MesaController::class)->except(['show', 'destroy']);
+        Route::patch('/mesas/{mesa}/activa', [MesaController::class, 'alternarActiva'])->name('mesas.activa');
+
+        // Días cerrados (vacaciones, festivos, eventos privados)
+        Route::get('/dias-cerrados', [DiaBloqueadoController::class, 'index'])->name('dias.index');
+        Route::post('/dias-cerrados', [DiaBloqueadoController::class, 'store'])->name('dias.store');
+        Route::delete('/dias-cerrados/{diaBloqueado}', [DiaBloqueadoController::class, 'destroy'])->name('dias.destroy');
     });

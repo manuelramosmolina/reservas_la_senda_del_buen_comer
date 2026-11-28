@@ -23,7 +23,9 @@
                 <li class="nav-item"><a class="nav-link" href="{{ route('inicio') }}">Inicio</a></li>
                 @auth
                     @if (auth()->user()->esAdmin())
-                        <li class="nav-item"><a class="nav-link" href="{{ route('admin.dashboard') }}">Panel admin</a></li>
+                        <li class="nav-item"><a class="nav-link @if (request()->routeIs('admin.dashboard')) active @endif" href="{{ route('admin.dashboard') }}">Reservas</a></li>
+                        <li class="nav-item"><a class="nav-link @if (request()->routeIs('admin.mesas.*')) active @endif" href="{{ route('admin.mesas.index') }}">Mesas</a></li>
+                        <li class="nav-item"><a class="nav-link @if (request()->routeIs('admin.dias.*')) active @endif" href="{{ route('admin.dias.index') }}">Días cerrados</a></li>
                     @else
                         <li class="nav-item"><a class="nav-link" href="{{ route('cliente.reservas.create') }}">Reservar</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ route('cliente.dashboard') }}">Mis reservas</a></li>
