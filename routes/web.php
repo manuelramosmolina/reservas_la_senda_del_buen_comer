@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ReservaController as AdminReservaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Cliente\ReservaController;
 use Illuminate\Support\Facades\Route;
@@ -40,5 +41,8 @@ Route::middleware(['auth', 'admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::view('/', 'admin.dashboard')->name('dashboard');
+        // Reservas de un día (por defecto hoy) + pendientes de revisar
+        Route::get('/', [AdminReservaController::class, 'index'])->name('dashboard');
+        Route::patch('/reservas/{reserva}/estado', [AdminReservaController::class, 'cambiarEstado'])
+            ->name('reservas.estado');
     });

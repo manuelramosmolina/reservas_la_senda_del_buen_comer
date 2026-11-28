@@ -3,16 +3,19 @@
 @section('title', 'Inicio · Camino de la Huerta')
 
 @section('content')
-    <div class="p-5 mb-4 bg-white rounded-3 border text-center">
+    <div class="px-3 py-4 p-md-5 mb-4 bg-white rounded-3 border text-center">
         <h1 class="display-5 fw-bold">Restaurante Camino de la Huerta</h1>
         <p class="lead mb-4">Carnes a la brasa y cocina de mercado en Alomartes (Íllora, Granada).</p>
 
-        @auth
-            <a class="btn btn-warning btn-lg" href="{{ route('dashboard') }}">Ir a mi zona</a>
-        @else
-            <a class="btn btn-warning btn-lg" href="{{ route('registro') }}">Crear cuenta para reservar</a>
-            <a class="btn btn-outline-dark btn-lg" href="{{ route('login') }}">Ya tengo cuenta</a>
-        @endauth
+        {{-- Móvil: botones apilados a lo ancho con separación. Desde sm: en línea y centrados --}}
+        <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+            @auth
+                <a class="btn btn-warning btn-lg px-4" href="{{ route('dashboard') }}">Ir a mi zona</a>
+            @else
+                <a class="btn btn-warning btn-lg px-4" href="{{ route('registro') }}">Crear cuenta para reservar</a>
+                <a class="btn btn-outline-dark btn-lg px-4" href="{{ route('login') }}">Ya tengo cuenta</a>
+            @endauth
+        </div>
     </div>
 
     <div class="row g-3">

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CrearReservaRequest;
 use App\Models\DiaBloqueado;
 use App\Models\Reserva;
+use App\Services\DisponibilidadService;
 use App\Services\ReservaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,8 +15,10 @@ use Illuminate\View\View;
 
 class ReservaController extends Controller
 {
-    public function __construct(private ReservaService $reservas)
-    {
+    public function __construct(
+        private ReservaService $reservas,
+        private DisponibilidadService $disponibilidad,
+    ) {
     }
 
     /** Listado de las reservas del cliente: próximas e historial. */
@@ -47,7 +50,14 @@ class ReservaController extends Controller
             ->map(fn (DiaBloqueado $d) => $d->fecha->format('Y-m-d'))
             ->values();
 
+        // Fecha sugerida: el primer día abierto a partir de hoy
+        $sugerida = $hoy->copy();
+        while ($sugerida->lte($limite) && $this->disponibilidad->motivoCierre($sugerida) !== null) {
+            $sugerida->addDay();
+        }
+
         return view('cliente.reservas.crear', [
+            'fechaSugerida' => $sugerida->lte($limite) ? $sugerida->toDateString() : '',
             'fechaMin' => $hoy->toDateString(),
             'fechaMax' => $limite->toDateString(),
             'horarios' => config('restaurante.horarios'),

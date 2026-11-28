@@ -68,6 +68,16 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Abre el calendario al pulsar en cualquier parte de un campo de fecha
+    // (por defecto algunos navegadores solo lo abren desde el icono).
+    document.addEventListener('click', function (e) {
+        const campo = e.target.closest('input[type="date"]');
+        if (campo && typeof campo.showPicker === 'function') {
+            try { campo.showPicker(); } catch (err) { /* navegador sin soporte: se escribe a mano */ }
+        }
+    });
+</script>
 @stack('scripts')
 </body>
 </html>

@@ -1,5 +1,31 @@
-{{-- Tabla de reservas. En móvil se puede desplazar en horizontal. --}}
-<div class="table-responsive">
+{{-- Reservas del cliente: tarjetas en móvil, tabla en tablet/escritorio --}}
+
+{{-- Móvil --}}
+<div class="d-md-none">
+    @foreach ($reservas as $reserva)
+        <div class="card mb-2">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                    <div class="fw-semibold">{{ $reserva->fecha->format('d/m/Y') }} · {{ $reserva->hora }}</div>
+                    <span class="badge text-bg-{{ $reserva->estado->color() }}">{{ $reserva->estado->etiqueta() }}</span>
+                </div>
+                <div class="small">
+                    {{ ucfirst($reserva->turno) }} · {{ $reserva->comensales }} pers. · {{ ucfirst($reserva->zona) }} ·
+                    Mesa(s): {{ $reserva->mesas->pluck('nombre')->join(', ') ?: '—' }}
+                </div>
+                @if ($reserva->notas)
+                    <div class="small text-muted mt-1">Notas: {{ $reserva->notas }}</div>
+                @endif
+                @if ($acciones && $reserva->esCancelable())
+                    @include('cliente.reservas._cancelar', ['reserva' => $reserva, 'clase' => 'mt-2'])
+                @endif
+            </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- Tablet y escritorio --}}
+<div class="table-responsive d-none d-md-block">
     <table class="table table-hover align-middle bg-white border">
         <thead class="table-light">
             <tr>
@@ -21,7 +47,12 @@
                     <td>{{ $reserva->hora }}</td>
                     <td>{{ $reserva->comensales }}</td>
                     <td>{{ ucfirst($reserva->zona) }}</td>
-                    <td>{{ $reserva->mesas->pluck('nombre')->join(', ') ?: '—' }}</td>
+                    <td>
+                        {{ $reserva->mesas->pluck('nombre')->join(', ') ?: '—' }}
+                        @if ($reserva->notas)
+                            <div class="small text-muted">Notas: {{ $reserva->notas }}</div>
+                        @endif
+                    </td>
                     <td>
                         <span class="badge text-bg-{{ $reserva->estado->color() }}">
                             {{ $reserva->estado->etiqueta() }}
@@ -30,21 +61,11 @@
                     @if ($acciones)
                         <td class="text-end">
                             @if ($reserva->esCancelable())
-                                <form action="{{ route('cliente.reservas.cancelar', $reserva) }}" method="POST"
-                                      onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva?');">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Cancelar</button>
-                                </form>
+                                @include('cliente.reservas._cancelar', ['reserva' => $reserva, 'clase' => ''])
                             @endif
                         </td>
                     @endif
                 </tr>
-                @if ($reserva->notas)
-                    <tr class="table-light">
-                        <td colspan="{{ $acciones ? 8 : 7 }}" class="small text-muted">Notas: {{ $reserva->notas }}</td>
-                    </tr>
-                @endif
             @endforeach
         </tbody>
     </table>

@@ -19,10 +19,14 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label for="fecha" class="form-label">Fecha</label>
-                            <input type="date" id="fecha" name="fecha" value="{{ old('fecha') }}"
-                                   min="{{ $fechaMin }}" max="{{ $fechaMax }}"
+                            <input type="date" id="fecha" name="fecha" value="{{ old('fecha', $fechaSugerida) }}"
+                                   min="{{ $fechaMin }}" max="{{ $fechaMax }}" aria-describedby="ayuda-fecha"
                                    class="form-control @error('fecha') is-invalid @enderror" required>
                             @error('fecha') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            <div id="ayuda-fecha" class="form-text">
+                                Pulsa para elegir el día.
+                                <span id="dia-semana" class="fw-semibold"></span>
+                            </div>
                             <div id="aviso-fecha" class="form-text text-danger d-none"></div>
                         </div>
 
@@ -123,7 +127,17 @@
         boton.disabled = !!texto;
     }
 
+    // Muestra la fecha elegida en texto: "Martes, 1 de diciembre"
+    const diaSemana = document.getElementById('dia-semana');
+    function mostrarFechaEnTexto() {
+        if (!fecha.value) { diaSemana.textContent = ''; return; }
+        const [a, m, d] = fecha.value.split('-').map(Number);
+        const texto = new Date(a, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+        diaSemana.textContent = texto.charAt(0).toUpperCase() + texto.slice(1);
+    }
+
     function actualizarHoras() {
+        mostrarFechaEnTexto();
         const anterior = hora.value || hora.dataset.old;
         hora.innerHTML = '';
 
