@@ -36,8 +36,8 @@
         <p>No usamos tus datos para publicidad ni tomamos decisiones automatizadas sobre ti.</p>
 
         <h2 class="h5 mt-4">Cuánto tiempo los guardamos</h2>
-        <p>Mientras tu cuenta esté activa. Si pides darte de baja, los suprimimos, salvo los que debamos conservar
-            bloqueados durante los plazos que marque la ley.</p>
+        <p>Mientras tu cuenta esté activa. Al borrar tu cuenta desde Mi perfil, se suprimen tu cuenta y tus reservas,
+            salvo los datos que debamos conservar bloqueados durante los plazos que marque la ley.</p>
 
         <h2 class="h5 mt-4">Quién puede verlos</h2>
         <p>Solo el personal del restaurante que gestiona las reservas. No cedemos tus datos a terceros, salvo
@@ -46,7 +46,8 @@
 
         <h2 class="h5 mt-4">Tus derechos</h2>
         <p>Puedes pedir el acceso, la rectificación o la supresión de tus datos, y oponerte o limitar su tratamiento,
-            así como solicitar su portabilidad. Escríbenos a
+            así como solicitar su portabilidad. Desde <strong>Mi perfil</strong> puedes corregir tus datos, descargarlos y borrar
+            tu cuenta. Para lo demás, o si lo prefieres, escríbenos a
             <a href="mailto:caminodelahuertarestaurant@gmail.com">caminodelahuertarestaurant@gmail.com</a>
             indicando tu nombre y el email de tu cuenta. Si crees que no hemos atendido bien tu solicitud, puedes
             reclamar ante la <a href="https://www.aepd.es" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.</p>

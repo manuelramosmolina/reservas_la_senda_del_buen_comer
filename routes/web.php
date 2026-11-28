@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\MesaController;
 use App\Http\Controllers\Admin\ReservaController as AdminReservaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Cliente\ReservaController;
+use App\Http\Controllers\PerfilController;
 use Illuminate\Support\Facades\Route;
 
 // ---------- Públicas ----------
@@ -29,6 +30,13 @@ Route::middleware('guest')->group(function () {
 // ---------- Usuario con sesión ----------
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Perfil: derechos de rectificación, portabilidad y supresión (RGPD)
+    Route::get('/perfil', [PerfilController::class, 'show'])->name('perfil.show');
+    Route::put('/perfil', [PerfilController::class, 'actualizarDatos'])->name('perfil.datos');
+    Route::put('/perfil/password', [PerfilController::class, 'cambiarPassword'])->name('perfil.password');
+    Route::get('/perfil/mis-datos', [PerfilController::class, 'exportar'])->name('perfil.exportar');
+    Route::delete('/perfil', [PerfilController::class, 'borrarCuenta'])->name('perfil.borrar');
 
     // Redirige según el rol
     Route::get('/dashboard', function () {

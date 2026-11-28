@@ -38,7 +38,10 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Entrar</a></li>
                     <li class="nav-item"><a class="btn btn-warning btn-sm" href="{{ route('registro') }}">Registrarse</a></li>
                 @else
-                    <li class="nav-item"><span class="navbar-text me-lg-2">{{ auth()->user()->name }}</span></li>
+                    <li class="nav-item">
+                        <a class="nav-link @if (request()->routeIs('perfil.*')) active @endif" href="{{ route('perfil.show') }}"
+                           title="Mi perfil">{{ auth()->user()->name }}</a>
+                    </li>
                     <li class="nav-item">
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
