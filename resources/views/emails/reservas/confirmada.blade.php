@@ -9,7 +9,7 @@ Hola, {{ $reserva->user->name }}:
 
 Te guardamos la mesa {{ config('restaurante.minutos_cortesia') }} minutos. Si vas a llegar más tarde o no puedes venir, avísanos al {{ config('restaurante.telefono') }} o cancela desde «Mis reservas» hasta {{ config('restaurante.horas_minimas_cancelacion') }} horas antes.
 
-<x-mail::button :url="route('cliente.dashboard')" color="success">
+<x-mail::button :url="route('cliente.reservas.index')" color="success">
 Ver mis reservas
 </x-mail::button>
 

@@ -17,7 +17,7 @@ class DisponibilidadTest extends TestCase
     use RefreshDatabase;
 
     private ReservaService $reservas;
-    private User $user;
+    private User $usuario;
 
     protected function setUp(): void
     {
@@ -27,7 +27,7 @@ class DisponibilidadTest extends TestCase
         Carbon::setTestNow('2026-11-28 10:00:00');
 
         $this->reservas = app(ReservaService::class);
-        $this->user = User::factory()->create();
+        $this->usuario = User::factory()->create();
 
         Mesa::create(['nombre' => 'I-1', 'zona' => 'interior', 'capacidad' => 2]);
         Mesa::create(['nombre' => 'I-2', 'zona' => 'interior', 'capacidad' => 4]);
@@ -55,16 +55,16 @@ class DisponibilidadTest extends TestCase
     private function assertRechaza(array $extra, string $campo): void
     {
         try {
-            $this->reservas->crear($this->user, $this->datos($extra));
+            $this->reservas->crear($this->usuario, $this->datos($extra));
             $this->fail('Se esperaba una ValidationException en el campo '.$campo);
-        } catch (ValidationException $e) {
-            $this->assertArrayHasKey($campo, $e->errors());
+        } catch (ValidationException $excepcion) {
+            $this->assertArrayHasKey($campo, $excepcion->errors());
         }
     }
 
     public function test_reserva_valida_queda_pendiente_con_mesa(): void
     {
-        $reserva = $this->reservas->crear($this->user, $this->datos());
+        $reserva = $this->reservas->crear($this->usuario, $this->datos());
 
         $this->assertSame(EstadoReserva::Pendiente, $reserva->estado);
         $this->assertCount(1, $reserva->mesas);
@@ -72,7 +72,7 @@ class DisponibilidadTest extends TestCase
 
     public function test_asigna_la_mesa_mas_pequena_posible(): void
     {
-        $reserva = $this->reservas->crear($this->user, $this->datos(['comensales' => 3]));
+        $reserva = $this->reservas->crear($this->usuario, $this->datos(['comensales' => 3]));
 
         $this->assertSame('I-2', $reserva->mesas->first()->nombre); // mesa de 4, no la de 6
     }
@@ -96,7 +96,7 @@ class DisponibilidadTest extends TestCase
 
     public function test_limite_de_30_dias_de_antelacion(): void
     {
-        $this->reservas->crear($this->user, $this->datos(['fecha' => '2026-12-27'])); // +29 días: ok
+        $this->reservas->crear($this->usuario, $this->datos(['fecha' => '2026-12-27'])); // +29 días: ok
         $this->assertRechaza(['fecha' => '2026-12-29'], 'fecha');                      // +31 días: no
     }
 
@@ -111,7 +111,7 @@ class DisponibilidadTest extends TestCase
         // Martes: la cena acaba a las 23:00
         $this->assertRechaza(['turno' => 'cena', 'hora' => '23:30'], 'hora');
         // Viernes: hasta las 23:30
-        $reserva = $this->reservas->crear($this->user, $this->datos([
+        $reserva = $this->reservas->crear($this->usuario, $this->datos([
             'fecha' => '2026-12-04', 'turno' => 'cena', 'hora' => '23:30',
         ]));
         $this->assertSame('23:30', $reserva->hora);
@@ -124,7 +124,7 @@ class DisponibilidadTest extends TestCase
 
     public function test_une_mesas_para_grupos_grandes(): void
     {
-        $reserva = $this->reservas->crear($this->user, $this->datos(['comensales' => 8]));
+        $reserva = $this->reservas->crear($this->usuario, $this->datos(['comensales' => 8]));
 
         $this->assertCount(2, $reserva->mesas); // 6 + 4 en interior
     }
@@ -132,12 +132,12 @@ class DisponibilidadTest extends TestCase
     public function test_no_hay_doble_reserva_de_la_misma_mesa(): void
     {
         // Terraza: una sola mesa de 4
-        $this->reservas->crear($this->user, $this->datos(['zona' => 'terraza', 'comensales' => 3]));
+        $this->reservas->crear($this->usuario, $this->datos(['zona' => 'terraza', 'comensales' => 3]));
 
         $this->assertRechaza(['zona' => 'terraza', 'comensales' => 2], 'comensales');
 
         // Otro turno el mismo día sí está libre
-        $otra = $this->reservas->crear($this->user, $this->datos([
+        $otra = $this->reservas->crear($this->usuario, $this->datos([
             'zona' => 'terraza', 'turno' => 'cena', 'hora' => '21:00',
         ]));
         $this->assertNotNull($otra->id);
@@ -146,13 +146,13 @@ class DisponibilidadTest extends TestCase
     public function test_sin_hueco_sugiere_alternativas(): void
     {
         // Llenamos la única mesa de terraza en la comida
-        $this->reservas->crear($this->user, $this->datos(['zona' => 'terraza', 'comensales' => 4]));
+        $this->reservas->crear($this->usuario, $this->datos(['zona' => 'terraza', 'comensales' => 4]));
 
         try {
-            $this->reservas->crear($this->user, $this->datos(['zona' => 'terraza', 'comensales' => 2]));
+            $this->reservas->crear($this->usuario, $this->datos(['zona' => 'terraza', 'comensales' => 2]));
             $this->fail('Se esperaba una ValidationException');
-        } catch (ValidationException $e) {
-            $mensaje = $e->errors()['comensales'][0];
+        } catch (ValidationException $excepcion) {
+            $mensaje = $excepcion->errors()['comensales'][0];
             $this->assertStringContainsString('interior (comida)', $mensaje);
             $this->assertStringContainsString('terraza (cena)', $mensaje);
         }
@@ -165,24 +165,24 @@ class DisponibilidadTest extends TestCase
         $this->assertRechaza(['hora' => '13:30'], 'hora'); // ya pasó
         $this->assertRechaza(['hora' => '14:15'], 'hora'); // faltan menos de 30 min
 
-        $reserva = $this->reservas->crear($this->user, $this->datos(['hora' => '15:00']));
+        $reserva = $this->reservas->crear($this->usuario, $this->datos(['hora' => '15:00']));
         $this->assertNotNull($reserva->id);
     }
 
     public function test_cancelar_libera_la_mesa(): void
     {
-        $r = $this->reservas->crear($this->user, $this->datos(['zona' => 'terraza', 'comensales' => 4]));
+        $r = $this->reservas->crear($this->usuario, $this->datos(['zona' => 'terraza', 'comensales' => 4]));
         $this->assertRechaza(['zona' => 'terraza', 'comensales' => 1], 'comensales');
 
         $this->reservas->cambiarEstado($r, EstadoReserva::Cancelada);
 
-        $nueva = $this->reservas->crear($this->user, $this->datos(['zona' => 'terraza', 'comensales' => 1]));
+        $nueva = $this->reservas->crear($this->usuario, $this->datos(['zona' => 'terraza', 'comensales' => 1]));
         $this->assertNotNull($nueva->id);
     }
 
     public function test_transiciones_de_estado(): void
     {
-        $r = $this->reservas->crear($this->user, $this->datos());
+        $r = $this->reservas->crear($this->usuario, $this->datos());
 
         $this->reservas->cambiarEstado($r, EstadoReserva::Confirmada);
         $this->assertSame(EstadoReserva::Confirmada, $r->fresh()->estado);

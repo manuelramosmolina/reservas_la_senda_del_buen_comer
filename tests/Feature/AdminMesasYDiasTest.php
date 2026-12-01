@@ -97,7 +97,7 @@ class AdminMesasYDiasTest extends TestCase
         $this->actingAs($this->admin)
             ->post('/admin/dias-cerrados', ['desde' => '2026-12-22', 'hasta' => '2026-12-26', 'motivo' => 'Navidad'])
             ->assertRedirect('/admin/dias-cerrados')
-            ->assertSessionHas('success');
+            ->assertSessionHas('exito');
 
         $this->assertSame(5, DiaBloqueado::count());
         $this->actingAs($this->admin)->get('/admin/dias-cerrados')->assertOk()->assertSee('Navidad');
@@ -142,7 +142,7 @@ class AdminMesasYDiasTest extends TestCase
     {
         $dia = DiaBloqueado::create(['fecha' => '2026-12-01']);
 
-        $this->actingAs($this->admin)->delete("/admin/dias-cerrados/{$dia->id}")->assertSessionHas('success');
+        $this->actingAs($this->admin)->delete("/admin/dias-cerrados/{$dia->id}")->assertSessionHas('exito');
 
         $this->assertSame(0, DiaBloqueado::count());
     }

@@ -10,7 +10,7 @@
                 <a href="{{ url()->previous() }}" class="btn btn-warning px-4">Volver a intentarlo</a>
             @endif
             @auth
-                <a href="{{ route('dashboard') }}" class="btn {{ empty($recargar) ? 'btn-warning' : 'btn-outline-dark' }} px-4">Ir a mi zona</a>
+                <a href="{{ route('panel') }}" class="btn {{ empty($recargar) ? 'btn-warning' : 'btn-outline-dark' }} px-4">Ir a mi zona</a>
             @endauth
             <a href="{{ route('inicio') }}" class="btn btn-outline-dark px-4">Volver a la portada</a>
         </div>

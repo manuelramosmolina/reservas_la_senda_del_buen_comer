@@ -10,7 +10,7 @@
         {{-- Móvil: botones apilados a lo ancho con separación. Desde sm: en línea y centrados --}}
         <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
             @auth
-                <a class="btn btn-warning btn-lg px-4" href="{{ route('dashboard') }}">Ir a mi zona</a>
+                <a class="btn btn-warning btn-lg px-4" href="{{ route('panel') }}">Ir a mi zona</a>
             @else
                 <a class="btn btn-warning btn-lg px-4" href="{{ route('registro') }}">Crear cuenta para reservar</a>
                 <a class="btn btn-outline-dark btn-lg px-4" href="{{ route('login') }}">Ya tengo cuenta</a>

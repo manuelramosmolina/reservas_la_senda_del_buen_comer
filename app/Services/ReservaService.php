@@ -25,7 +25,7 @@ class ReservaService
      *
      * @param array{fecha:string,turno:string,hora:string,comensales:int,zona:string,notas?:?string} $datos
      */
-    public function crear(User $user, array $datos): Reserva
+    public function crear(User $usuario, array $datos): Reserva
     {
         $fecha = Carbon::parse($datos['fecha'])->startOfDay();
         $comensales = (int) $datos['comensales'];
@@ -39,7 +39,7 @@ class ReservaService
             throw ValidationException::withMessages([$campo => $mensaje]);
         }
 
-        $reserva = DB::transaction(function () use ($user, $datos, $fecha, $comensales) {
+        $reserva = DB::transaction(function () use ($usuario, $datos, $fecha, $comensales) {
             // Serializa las reservas concurrentes (en MySQL/InnoDB bloquea las filas)
             Mesa::where('activa', true)->lockForUpdate()->get();
 
@@ -56,7 +56,7 @@ class ReservaService
             }
 
             $reserva = Reserva::create([
-                'user_id' => $user->id,
+                'user_id' => $usuario->id,
                 'fecha' => $fecha,
                 'turno' => $datos['turno'],
                 'hora' => $datos['hora'],

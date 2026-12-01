@@ -42,8 +42,8 @@ class NotificadorReservas
     {
         try {
             Mail::to($reserva->user)->send($email);
-        } catch (Throwable $e) {
-            Log::warning("No se pudo enviar el email de la reserva {$reserva->id}: {$e->getMessage()}");
+        } catch (Throwable $excepcion) {
+            Log::warning("No se pudo enviar el email de la reserva {$reserva->id}: {$excepcion->getMessage()}");
         }
     }
 }

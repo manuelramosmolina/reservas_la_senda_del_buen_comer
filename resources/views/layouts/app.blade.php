@@ -23,12 +23,12 @@
                 <li class="nav-item"><a class="nav-link" href="{{ route('inicio') }}">Inicio</a></li>
                 @auth
                     @if (auth()->user()->esAdmin())
-                        <li class="nav-item"><a class="nav-link @if (request()->routeIs('admin.dashboard')) active @endif" href="{{ route('admin.dashboard') }}">Reservas</a></li>
+                        <li class="nav-item"><a class="nav-link @if (request()->routeIs('admin.agenda')) active @endif" href="{{ route('admin.agenda') }}">Reservas</a></li>
                         <li class="nav-item"><a class="nav-link @if (request()->routeIs('admin.mesas.*')) active @endif" href="{{ route('admin.mesas.index') }}">Mesas</a></li>
                         <li class="nav-item"><a class="nav-link @if (request()->routeIs('admin.dias.*')) active @endif" href="{{ route('admin.dias.index') }}">Días cerrados</a></li>
                     @else
                         <li class="nav-item"><a class="nav-link" href="{{ route('cliente.reservas.create') }}">Reservar</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('cliente.dashboard') }}">Mis reservas</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ route('cliente.reservas.index') }}">Mis reservas</a></li>
                     @endif
                 @endauth
             </ul>
@@ -55,8 +55,8 @@
 </nav>
 
 <main class="container py-4 flex-grow-1">
-    @if (session('success'))
-        <div class="alert alert-success" role="alert">{{ session('success') }}</div>
+    @if (session('exito'))
+        <div class="alert alert-success" role="alert">{{ session('exito') }}</div>
     @endif
     @if (session('error'))
         <div class="alert alert-danger" role="alert">{{ session('error') }}</div>

@@ -66,7 +66,7 @@ class ReservaClienteTest extends TestCase
         $this->actingAs($this->cliente)
             ->post('/reservas', $this->datos())
             ->assertRedirect('/mis-reservas')
-            ->assertSessionHas('success');
+            ->assertSessionHas('exito');
 
         $this->assertDatabaseHas('reservas', [
             'user_id' => $this->cliente->id,
@@ -127,7 +127,7 @@ class ReservaClienteTest extends TestCase
 
         $this->actingAs($this->cliente)
             ->patch("/reservas/{$reserva->id}/cancelar")
-            ->assertSessionHas('success');
+            ->assertSessionHas('exito');
 
         $this->assertSame(EstadoReserva::Cancelada, $reserva->fresh()->estado);
     }

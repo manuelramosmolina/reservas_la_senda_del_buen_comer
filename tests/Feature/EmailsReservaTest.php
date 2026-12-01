@@ -53,7 +53,7 @@ class EmailsReservaTest extends TestCase
     {
         $this->reservar();
 
-        Mail::assertSent(ReservaRecibida::class, fn ($mail) => $mail->hasTo('ana@example.com'));
+        Mail::assertSent(ReservaRecibida::class, fn ($correo) => $correo->hasTo('ana@example.com'));
         Mail::assertSentCount(1);
     }
 
@@ -63,8 +63,8 @@ class EmailsReservaTest extends TestCase
 
         $this->actingAs($this->admin)->patch("/admin/reservas/{$reserva->id}/estado", ['estado' => 'confirmada']);
 
-        Mail::assertSent(ReservaConfirmada::class, fn ($mail) => $mail->hasTo('ana@example.com')
-            && $mail->reserva->is($reserva));
+        Mail::assertSent(ReservaConfirmada::class, fn ($correo) => $correo->hasTo('ana@example.com')
+            && $correo->reserva->is($reserva));
     }
 
     public function test_al_rechazar_recibe_el_email_de_rechazada(): void

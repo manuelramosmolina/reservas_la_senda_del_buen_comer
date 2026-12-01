@@ -49,12 +49,12 @@ class LegalYRegistroTest extends TestCase
 
     public function test_registro_guarda_cliente_y_fecha_de_aceptacion(): void
     {
-        $this->post('/registro', $this->datosRegistro())->assertRedirect('/dashboard');
+        $this->post('/registro', $this->datosRegistro())->assertRedirect('/panel');
 
-        $user = User::where('email', 'lucia@example.com')->first();
-        $this->assertSame('cliente', $user->rol);
-        $this->assertNotNull($user->privacidad_aceptada_at);
-        $this->assertAuthenticatedAs($user);
+        $usuario = User::where('email', 'lucia@example.com')->first();
+        $this->assertSame('cliente', $usuario->rol);
+        $this->assertNotNull($usuario->privacidad_aceptada_at);
+        $this->assertAuthenticatedAs($usuario);
     }
 
     public function test_el_registro_no_permite_elegir_rol(): void

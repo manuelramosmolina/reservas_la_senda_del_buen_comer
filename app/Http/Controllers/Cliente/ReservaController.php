@@ -75,8 +75,8 @@ class ReservaController extends Controller
         $reserva = $this->reservas->crear($request->user(), $request->validated());
 
         return redirect()
-            ->route('cliente.dashboard')
-            ->with('success', 'Reserva enviada para el '.$reserva->fecha->format('d/m/Y')
+            ->route('cliente.reservas.index')
+            ->with('exito', 'Reserva enviada para el '.$reserva->fecha->format('d/m/Y')
                 ." a las {$reserva->hora}. Te avisaremos cuando el restaurante la confirme.");
     }
 
@@ -94,6 +94,6 @@ class ReservaController extends Controller
 
         $this->reservas->cambiarEstado($reserva, EstadoReserva::Cancelada);
 
-        return back()->with('success', 'Reserva cancelada.');
+        return back()->with('exito', 'Reserva cancelada.');
     }
 }

@@ -83,7 +83,7 @@ class DiaBloqueadoController extends Controller
             $mensaje .= " Atención: hay {$afectadas} reserva(s) activa(s) en esos días; revísalas y avisa a los clientes.";
         }
 
-        return redirect()->route('admin.dias.index')->with($afectadas ? 'error' : 'success', $mensaje);
+        return redirect()->route('admin.dias.index')->with($afectadas ? 'error' : 'exito', $mensaje);
     }
 
     public function destroy(DiaBloqueado $diaBloqueado): RedirectResponse
@@ -91,6 +91,6 @@ class DiaBloqueadoController extends Controller
         $fecha = $diaBloqueado->fecha->format('d/m/Y');
         $diaBloqueado->delete();
 
-        return back()->with('success', "El {$fecha} vuelve a estar abierto para reservas.");
+        return back()->with('exito', "El {$fecha} vuelve a estar abierto para reservas.");
     }
 }

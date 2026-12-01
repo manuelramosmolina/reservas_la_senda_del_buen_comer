@@ -89,7 +89,7 @@ class AdminReservaTest extends TestCase
 
         $this->actingAs($this->admin)
             ->patch("/admin/reservas/{$r->id}/estado", ['estado' => 'confirmada'])
-            ->assertSessionHas('success');
+            ->assertSessionHas('exito');
 
         $this->assertSame(EstadoReserva::Confirmada, $r->fresh()->estado);
     }
@@ -176,7 +176,7 @@ class AdminReservaTest extends TestCase
         Carbon::setTestNow('2026-12-01 14:30:00');
         $this->actingAs($this->admin)
             ->patch("/admin/reservas/{$r->id}/estado", ['estado' => 'ausente'])
-            ->assertSessionHas('success');
+            ->assertSessionHas('exito');
         $this->assertSame(EstadoReserva::NoPresentado, $r->fresh()->estado);
 
         $nueva = $this->reserva(['fecha' => '2026-12-04']);

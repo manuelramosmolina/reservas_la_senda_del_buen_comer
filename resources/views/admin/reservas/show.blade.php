@@ -4,7 +4,7 @@
 
 @php
     $fechaTexto = ucfirst($reserva->fecha->copy()->locale('es')->isoFormat('dddd D [de] MMMM [de] YYYY'));
-    $volver = route('admin.dashboard', ['fecha' => $reserva->fecha->format('Y-m-d')]);
+    $volver = route('admin.agenda', ['fecha' => $reserva->fecha->format('Y-m-d')]);
 @endphp
 
 @section('content')

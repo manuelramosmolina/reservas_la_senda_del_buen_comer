@@ -113,7 +113,7 @@ class DisponibilidadService
     }
 
     /** IDs de mesas ocupadas por reservas pendientes o confirmadas en ese turno. */
-    public function mesasOcupadasIds(CarbonInterface $fecha, string $turno): Collection
+    public function idsMesasOcupadas(CarbonInterface $fecha, string $turno): Collection
     {
         return DB::table('mesa_reserva')
             ->join('reservas', 'reservas.id', '=', 'mesa_reserva.reserva_id')
@@ -128,7 +128,7 @@ class DisponibilidadService
     {
         return Mesa::where('activa', true)
             ->where('zona', $zona)
-            ->whereNotIn('id', $this->mesasOcupadasIds($fecha, $turno))
+            ->whereNotIn('id', $this->idsMesasOcupadas($fecha, $turno))
             ->orderBy('capacidad')
             ->orderBy('id')
             ->get();

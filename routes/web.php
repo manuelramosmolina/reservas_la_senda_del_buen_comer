@@ -18,13 +18,13 @@ Route::view('/cookies', 'legal.cookies')->name('legal.cookies');
 
 // ---------- Solo invitados (sin sesión) ----------
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::get('/login', [AuthController::class, 'mostrarLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:5,1') // máx. 5 intentos por minuto
         ->name('login.post');
 
-    Route::get('/registro', [AuthController::class, 'showRegister'])->name('registro');
-    Route::post('/registro', [AuthController::class, 'register'])->name('registro.post');
+    Route::get('/registro', [AuthController::class, 'mostrarRegistro'])->name('registro');
+    Route::post('/registro', [AuthController::class, 'registrar'])->name('registro.post');
 });
 
 // ---------- Usuario con sesión ----------
@@ -39,12 +39,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('/perfil', [PerfilController::class, 'borrarCuenta'])->name('perfil.borrar');
 
     // Redirige según el rol
-    Route::get('/dashboard', function () {
-        return redirect()->route(auth()->user()->esAdmin() ? 'admin.dashboard' : 'cliente.dashboard');
-    })->name('dashboard');
+    Route::get('/panel', function () {
+        return redirect()->route(auth()->user()->esAdmin() ? 'admin.agenda' : 'cliente.reservas.index');
+    })->name('panel');
 
     // Zona del cliente: sus reservas
-    Route::get('/mis-reservas', [ReservaController::class, 'index'])->name('cliente.dashboard');
+    Route::get('/mis-reservas', [ReservaController::class, 'index'])->name('cliente.reservas.index');
     Route::get('/reservas/nueva', [ReservaController::class, 'create'])->name('cliente.reservas.create');
     Route::post('/reservas', [ReservaController::class, 'store'])->name('cliente.reservas.store');
     Route::patch('/reservas/{reserva}/cancelar', [ReservaController::class, 'cancelar'])
@@ -57,7 +57,7 @@ Route::middleware(['auth', 'admin'])
     ->name('admin.')
     ->group(function () {
         // Reservas de un día (por defecto hoy) + pendientes de revisar
-        Route::get('/', [AdminReservaController::class, 'index'])->name('dashboard');
+        Route::get('/', [AdminReservaController::class, 'index'])->name('agenda');
         Route::get('/reservas/{reserva}', [AdminReservaController::class, 'show'])->name('reservas.show');
         Route::patch('/reservas/{reserva}/estado', [AdminReservaController::class, 'cambiarEstado'])
             ->name('reservas.estado');

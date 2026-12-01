@@ -69,7 +69,7 @@
                                 @if ($reservas)
                                     <div class="small text-danger">
                                         {{ $reservas }} reserva(s) activa(s) —
-                                        <a href="{{ route('admin.dashboard', ['fecha' => $dia->fecha->format('Y-m-d')]) }}">revisar</a>
+                                        <a href="{{ route('admin.agenda', ['fecha' => $dia->fecha->format('Y-m-d')]) }}">revisar</a>
                                     </div>
                                 @endif
                             </div>

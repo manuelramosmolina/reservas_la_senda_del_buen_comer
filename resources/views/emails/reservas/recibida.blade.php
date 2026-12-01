@@ -7,7 +7,7 @@ Gracias por reservar en el Restaurante Camino de la Huerta. Tu reserva está **p
 
 @include('emails.reservas._detalle')
 
-<x-mail::button :url="route('cliente.dashboard')" color="primary">
+<x-mail::button :url="route('cliente.reservas.index')" color="primary">
 Ver mis reservas
 </x-mail::button>
 

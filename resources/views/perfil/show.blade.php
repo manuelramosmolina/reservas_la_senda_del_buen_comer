@@ -17,7 +17,7 @@
 
                     <div class="mb-3">
                         <label for="name" class="form-label">Nombre</label>
-                        <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}"
+                        <input type="text" id="name" name="name" value="{{ old('name', $usuario->name) }}"
                                class="form-control @error('name', 'datos') is-invalid @enderror" required>
                         @error('name', 'datos') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
@@ -25,13 +25,13 @@
                     <div class="row">
                         <div class="col-md-7 mb-3">
                             <label for="email" class="form-label">Correo electrónico</label>
-                            <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}"
+                            <input type="email" id="email" name="email" value="{{ old('email', $usuario->email) }}"
                                    class="form-control @error('email', 'datos') is-invalid @enderror" required>
                             @error('email', 'datos') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-md-5 mb-3">
                             <label for="telefono" class="form-label">Teléfono <span class="text-muted">(opcional)</span></label>
-                            <input type="tel" id="telefono" name="telefono" value="{{ old('telefono', $user->telefono) }}"
+                            <input type="tel" id="telefono" name="telefono" value="{{ old('telefono', $usuario->telefono) }}"
                                    class="form-control @error('telefono', 'datos') is-invalid @enderror">
                             @error('telefono', 'datos') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>

@@ -11,7 +11,7 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function showLogin(): View
+    public function mostrarLogin(): View
     {
         return view('auth.login');
     }
@@ -35,20 +35,20 @@ class AuthController extends Controller
 
         $request->session()->regenerate(); // evita fijación de sesión
 
-        return redirect()->route('dashboard');
+        return redirect()->route('panel');
     }
 
-    public function showRegister(): View
+    public function mostrarRegistro(): View
     {
         return view('auth.registro');
     }
 
-    public function register(RegistroRequest $request): RedirectResponse
+    public function registrar(RegistroRequest $request): RedirectResponse
     {
         $datos = $request->validated();
 
         // El rol nunca viene del formulario: todo registro público es "cliente"
-        $user = User::create([
+        $usuario = User::create([
             'name' => $datos['name'],
             'email' => $datos['email'],
             'telefono' => $datos['telefono'] ?? null,
@@ -57,10 +57,10 @@ class AuthController extends Controller
             'privacidad_aceptada_at' => now(), // prueba del consentimiento (art. 7 RGPD)
         ]);
 
-        Auth::login($user);
+        Auth::login($usuario);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', '¡Cuenta creada! Ya puedes hacer tu reserva.');
+        return redirect()->route('panel')->with('exito', '¡Cuenta creada! Ya puedes hacer tu reserva.');
     }
 
     public function logout(Request $request): RedirectResponse
@@ -69,6 +69,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('inicio')->with('success', 'Has cerrado sesión.');
+        return redirect()->route('inicio')->with('exito', 'Has cerrado sesión.');
     }
 }

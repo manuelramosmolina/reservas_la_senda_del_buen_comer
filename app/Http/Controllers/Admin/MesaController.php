@@ -32,7 +32,7 @@ class MesaController extends Controller
     {
         $mesa = Mesa::create($request->validated() + ['activa' => true]);
 
-        return redirect()->route('admin.mesas.index')->with('success', "Mesa {$mesa->nombre} creada.");
+        return redirect()->route('admin.mesas.index')->with('exito', "Mesa {$mesa->nombre} creada.");
     }
 
     public function edit(Mesa $mesa): View
@@ -49,7 +49,7 @@ class MesaController extends Controller
             $mensaje .= " Atención: tiene {$pendientes} reserva(s) futura(s) con más comensales que su nueva capacidad.";
         }
 
-        return redirect()->route('admin.mesas.index')->with('success', $mensaje);
+        return redirect()->route('admin.mesas.index')->with('exito', $mensaje);
     }
 
     /** Activa o desactiva la mesa. Una mesa inactiva no se asigna a nuevas reservas. */
@@ -58,7 +58,7 @@ class MesaController extends Controller
         $mesa->update(['activa' => ! $mesa->activa]);
 
         if ($mesa->activa) {
-            return back()->with('success', "Mesa {$mesa->nombre} activada.");
+            return back()->with('exito', "Mesa {$mesa->nombre} activada.");
         }
 
         $mensaje = "Mesa {$mesa->nombre} desactivada: ya no se asignará a nuevas reservas.";
@@ -66,6 +66,6 @@ class MesaController extends Controller
             $mensaje .= " Ojo: mantiene {$futuras} reserva(s) futura(s) ya asignadas; revísalas en el panel.";
         }
 
-        return back()->with('success', $mensaje);
+        return back()->with('exito', $mensaje);
     }
 }

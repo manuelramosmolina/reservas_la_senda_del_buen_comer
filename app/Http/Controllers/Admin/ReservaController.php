@@ -30,7 +30,7 @@ class ReservaController extends Controller
     /** Agenda del día: tira de días, ocupación, filtros y reservas agrupadas por hora. */
     public function index(Request $request): View
     {
-        $fecha = $this->fechaDesdeRequest($request->query('fecha'));
+        $fecha = $this->fechaDesdePeticion($request->query('fecha'));
         $turno = in_array($request->query('turno'), ['comida', 'cena'], true) ? $request->query('turno') : null;
         $estado = EstadoReserva::tryFrom((string) $request->query('estado'));
 
@@ -50,7 +50,7 @@ class ReservaController extends Controller
             ->groupBy('turno')
             ->map(fn ($reservas) => $reservas->groupBy('hora'));
 
-        return view('admin.dashboard', [
+        return view('admin.agenda', [
             'fecha' => $fecha,
             'motivoCierre' => $this->disponibilidad->motivoCierre($fecha),
             'agenda' => $agenda,
@@ -106,13 +106,13 @@ class ReservaController extends Controller
 
         try {
             $this->reservas->cambiarEstado($reserva, $nuevo);
-        } catch (ValidationException $e) {
-            return back()->with('error', collect($e->errors())->flatten()->first());
+        } catch (ValidationException $excepcion) {
+            return back()->with('error', collect($excepcion->errors())->flatten()->first());
         }
 
         $cliente = $reserva->user->name ?? 'el cliente';
 
-        return back()->with('success', "Reserva de {$cliente} ({$reserva->fecha->format('d/m/Y')} {$reserva->hora}): "
+        return back()->with('exito', "Reserva de {$cliente} ({$reserva->fecha->format('d/m/Y')} {$reserva->hora}): "
             .mb_strtolower($nuevo->etiqueta()).'.');
     }
 
@@ -124,7 +124,7 @@ class ReservaController extends Controller
 
         foreach ($this->disponibilidad->turnosDeFecha($fecha) as $nombre => [$inicio, $fin]) {
             $activas = $delDia->filter(fn (Reserva $r) => $r->turno === $nombre && $r->estado->ocupaMesa());
-            $mesas = $this->disponibilidad->mesasOcupadasIds($fecha, $nombre)->unique()->count();
+            $mesas = $this->disponibilidad->idsMesasOcupadas($fecha, $nombre)->unique()->count();
 
             $ocupacion[$nombre] = [
                 'horario' => "{$inicio} – {$fin}",
@@ -181,7 +181,7 @@ class ReservaController extends Controller
         return $dias;
     }
 
-    private function fechaDesdeRequest(?string $valor): Carbon
+    private function fechaDesdePeticion(?string $valor): Carbon
     {
         if ($valor) {
             try {

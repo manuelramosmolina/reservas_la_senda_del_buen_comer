@@ -99,7 +99,7 @@
 
                     <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
                         <button type="submit" id="btn-reservar" class="btn btn-warning flex-grow-1">Enviar reserva</button>
-                        <a href="{{ route('cliente.dashboard') }}" class="btn btn-outline-secondary">Volver</a>
+                        <a href="{{ route('cliente.reservas.index') }}" class="btn btn-outline-secondary">Volver</a>
                     </div>
                 </form>
             </div>

@@ -19,7 +19,7 @@ class PerfilController extends Controller
 {
     public function show(Request $request): View
     {
-        return view('perfil.show', ['user' => $request->user()]);
+        return view('perfil.show', ['usuario' => $request->user()]);
     }
 
     /** Rectificación: nombre, email y teléfono. */
@@ -27,7 +27,7 @@ class PerfilController extends Controller
     {
         $request->user()->update($request->validated());
 
-        return back()->with('success', 'Tus datos se han actualizado.');
+        return back()->with('exito', 'Tus datos se han actualizado.');
     }
 
     /** Cambio de contraseña: exige la actual. */
@@ -48,25 +48,25 @@ class PerfilController extends Controller
         // Se cifra con el cast "hashed" del modelo
         $request->user()->update(['password' => $request->input('password')]);
 
-        return back()->with('success', 'Tu contraseña se ha cambiado.');
+        return back()->with('exito', 'Tu contraseña se ha cambiado.');
     }
 
     /** Portabilidad: descarga de los datos del usuario y su historial en JSON. */
     public function exportar(Request $request): JsonResponse
     {
-        $user = $request->user();
+        $usuario = $request->user();
 
         $datos = [
             'generado' => now()->toIso8601String(),
             'usuario' => [
-                'nombre' => $user->name,
-                'email' => $user->email,
-                'telefono' => $user->telefono,
-                'rol' => $user->rol,
-                'cuenta_creada' => $user->created_at?->toIso8601String(),
-                'privacidad_aceptada' => $user->privacidad_aceptada_at?->toIso8601String(),
+                'nombre' => $usuario->name,
+                'email' => $usuario->email,
+                'telefono' => $usuario->telefono,
+                'rol' => $usuario->rol,
+                'cuenta_creada' => $usuario->created_at?->toIso8601String(),
+                'privacidad_aceptada' => $usuario->privacidad_aceptada_at?->toIso8601String(),
             ],
-            'reservas' => $user->reservas()->with('mesas')->orderBy('fecha')->get()
+            'reservas' => $usuario->reservas()->with('mesas')->orderBy('fecha')->get()
                 ->map(fn (Reserva $r) => [
                     'fecha' => $r->fecha->format('Y-m-d'),
                     'turno' => $r->turno,
@@ -95,19 +95,19 @@ class PerfilController extends Controller
             'password_confirmar.current_password' => 'La contraseña no es correcta.',
         ]);
 
-        $user = $request->user();
+        $usuario = $request->user();
 
         // El restaurante no puede quedarse sin nadie que gestione el panel
-        if ($user->esAdmin() && User::where('rol', 'admin')->count() <= 1) {
+        if ($usuario->esAdmin() && User::where('rol', 'admin')->count() <= 1) {
             return back()->with('error', 'Eres el único administrador: crea otro administrador antes de borrar tu cuenta.');
         }
 
         Auth::logout();
-        $user->delete();
+        $usuario->delete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('inicio')->with('success', 'Tu cuenta y tus reservas se han borrado.');
+        return redirect()->route('inicio')->with('exito', 'Tu cuenta y tus reservas se han borrado.');
     }
 }

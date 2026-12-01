@@ -5,13 +5,13 @@
 @php
     // Enlace al panel conservando los filtros actuales; $cambios sobrescribe valores
     $enlace = function (array $cambios = []) use ($fecha, $filtroTurno, $filtroEstado) {
-        $params = array_merge([
+        $parametros = array_merge([
             'fecha' => $fecha->format('Y-m-d'),
             'turno' => $filtroTurno,
             'estado' => $filtroEstado?->value,
         ], $cambios);
 
-        return route('admin.dashboard', array_filter($params));
+        return route('admin.agenda', array_filter($parametros));
     };
 
     $titulo = ucfirst($fecha->copy()->locale('es')->isoFormat('dddd D [de] MMMM'));
@@ -101,7 +101,7 @@
     {{-- ===== Cabecera del día (solo informativa) ===== --}}
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h1 class="h4 mb-0">{{ $titulo }}</h1>
-        <form method="GET" action="{{ route('admin.dashboard') }}" class="d-flex gap-2" id="form-saltar">
+        <form method="GET" action="{{ route('admin.agenda') }}" class="d-flex gap-2" id="form-saltar">
             @if ($filtroTurno) <input type="hidden" name="turno" value="{{ $filtroTurno }}"> @endif
             @if ($filtroEstado) <input type="hidden" name="estado" value="{{ $filtroEstado->value }}"> @endif
             <label for="saltar-fecha" class="visually-hidden">Ir a una fecha</label>

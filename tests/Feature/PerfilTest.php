@@ -32,11 +32,11 @@ class PerfilTest extends TestCase
         parent::tearDown();
     }
 
-    private function reservaDe(User $user): Reserva
+    private function reservaDe(User $usuario): Reserva
     {
         Mesa::firstOrCreate(['nombre' => 'I-1'], ['zona' => 'interior', 'capacidad' => 4]);
 
-        return app(ReservaService::class)->crear($user, [
+        return app(ReservaService::class)->crear($usuario, [
             'fecha' => '2026-12-01', 'turno' => 'comida', 'hora' => '14:00', 'comensales' => 2, 'zona' => 'interior',
         ]);
     }
@@ -55,12 +55,12 @@ class PerfilTest extends TestCase
     {
         $this->actingAs($this->cliente)
             ->put('/perfil', ['name' => 'Ana Nueva', 'email' => 'ANA.NUEVA@example.com', 'telefono' => '611 222 333'])
-            ->assertSessionHas('success');
+            ->assertSessionHas('exito');
 
-        $user = $this->cliente->fresh();
-        $this->assertSame('Ana Nueva', $user->name);
-        $this->assertSame('ana.nueva@example.com', $user->email);
-        $this->assertSame('611222333', $user->telefono);
+        $usuario = $this->cliente->fresh();
+        $this->assertSame('Ana Nueva', $usuario->name);
+        $this->assertSame('ana.nueva@example.com', $usuario->email);
+        $this->assertSame('611222333', $usuario->telefono);
     }
 
     public function test_no_puede_usar_el_email_de_otro(): void
@@ -82,7 +82,7 @@ class PerfilTest extends TestCase
                 'password' => 'nueva-clave-1',
                 'password_confirmation' => 'nueva-clave-1',
             ])
-            ->assertSessionHas('success');
+            ->assertSessionHas('exito');
 
         $this->assertTrue(Hash::check('nueva-clave-1', $this->cliente->fresh()->password));
     }
