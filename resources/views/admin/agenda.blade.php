@@ -27,6 +27,8 @@
     .tira-dias .dia.cerrado { opacity: .5; }
     .flecha-dia { align-self: stretch; display: flex; align-items: center; font-size: 1.5rem; padding: 0 .6rem; }
     .reserva-fila { cursor: pointer; }
+    /* Aunque se abra, la lista de pendientes no empuja la agenda: tiene su propio scroll */
+    .lista-pendientes { max-height: 45vh; overflow-y: auto; }
     .reserva-fila:hover { background: var(--bs-tertiary-bg); }
 </style>
 @endpush
@@ -35,17 +37,24 @@
 
     {{-- ===== Pendientes de confirmar (plegable) ===== --}}
     @if ($pendientes->isNotEmpty())
+        @php $proxima = $pendientes->first(); @endphp
         <div class="alert alert-warning py-2 mb-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <strong>{{ $pendientes->count() }} reserva(s) pendiente(s) de confirmar</strong>
-                <button class="btn btn-sm btn-outline-dark" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#lista-pendientes" aria-expanded="true" aria-controls="lista-pendientes">
-                    Mostrar / ocultar
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <strong>{{ $pendientes->count() }} reserva(s) pendiente(s) de confirmar</strong>
+                    <span class="small text-body-secondary">
+                        · la más próxima: {{ $proxima->fecha->format('d/m') }} a las {{ $proxima->hora }}
+                    </span>
+                </div>
+                <button class="btn btn-sm btn-outline-dark" type="button" id="boton-pendientes" data-bs-toggle="collapse"
+                        data-bs-target="#lista-pendientes" aria-expanded="false" aria-controls="lista-pendientes">
+                    Ver lista
                 </button>
             </div>
-            <div class="collapse show mt-2" id="lista-pendientes">
+            {{-- Plegada por defecto: así la tira de días queda arriba. Se recuerda si el usuario la abre. --}}
+            <div class="collapse mt-2" id="lista-pendientes">
                 <h2 class="visually-hidden">Pendientes de confirmar</h2>
-                <div class="list-group">
+                <div class="list-group lista-pendientes">
                     @foreach ($pendientes as $p)
                         <div class="list-group-item reserva-fila d-flex flex-wrap justify-content-between align-items-center gap-2"
                              data-href="{{ route('admin.reservas.show', $p) }}">
@@ -69,11 +78,11 @@
 
     {{-- ===== Tira de días, con flechas a los lados (← → también con el teclado) ===== --}}
     <div class="d-flex align-items-center gap-2 mb-3">
-    <a href="{{ $anterior }}" id="dia-anterior" class="btn btn-outline-dark flecha-dia flex-shrink-0"
+    <a href="{{ $anterior }}" id="dia-anterior" data-conservar-posicion class="btn btn-outline-dark flecha-dia flex-shrink-0"
        title="Día anterior (←)" aria-label="Día anterior">&lsaquo;</a>
     <nav class="tira-dias d-flex gap-2 overflow-auto pt-2 pb-2 px-2 flex-grow-1" aria-label="Elegir día">
         @foreach ($tira as $d)
-            <a href="{{ $enlace(['fecha' => $d['fecha']]) }}"
+            <a href="{{ $enlace(['fecha' => $d['fecha']]) }}" data-conservar-posicion
                @if ($d['seleccionado']) aria-current="date" id="dia-seleccionado" @endif
                class="dia btn btn-sm text-center position-relative
                       {{ $d['seleccionado'] ? 'btn-dark' : 'btn-outline-dark' }} {{ $d['cerrado'] ? 'cerrado' : '' }}">
@@ -94,7 +103,7 @@
             </a>
         @endforeach
     </nav>
-    <a href="{{ $siguiente }}" id="dia-siguiente" class="btn btn-outline-dark flecha-dia flex-shrink-0"
+    <a href="{{ $siguiente }}" id="dia-siguiente" data-conservar-posicion class="btn btn-outline-dark flecha-dia flex-shrink-0"
        title="Día siguiente (→)" aria-label="Día siguiente">&rsaquo;</a>
     </div>
 
@@ -108,7 +117,7 @@
             <input type="date" id="saltar-fecha" name="fecha" value="{{ $fecha->format('Y-m-d') }}"
                    class="form-control form-control-sm">
             @unless ($fecha->isToday())
-                <a href="{{ $enlace(['fecha' => today()->format('Y-m-d')]) }}" class="btn btn-outline-secondary btn-sm">Hoy</a>
+                <a href="{{ $enlace(['fecha' => today()->format('Y-m-d')]) }}" data-conservar-posicion class="btn btn-outline-secondary btn-sm">Hoy</a>
             @endunless
         </form>
     </div>
@@ -145,13 +154,13 @@
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
         <ul class="nav nav-pills">
             <li class="nav-item">
-                <a class="nav-link py-1 {{ $filtroTurno ? '' : 'active' }}" href="{{ $enlace(['turno' => null]) }}">
+                <a data-conservar-posicion class="nav-link py-1 {{ $filtroTurno ? '' : 'active' }}" href="{{ $enlace(['turno' => null]) }}">
                     Todos <span class="badge text-bg-light">{{ $totalDia }}</span>
                 </a>
             </li>
             @foreach (['comida' => 'Comida', 'cena' => 'Cena'] as $valor => $texto)
                 <li class="nav-item">
-                    <a class="nav-link py-1 {{ $filtroTurno === $valor ? 'active' : '' }}" href="{{ $enlace(['turno' => $valor]) }}">
+                    <a data-conservar-posicion class="nav-link py-1 {{ $filtroTurno === $valor ? 'active' : '' }}" href="{{ $enlace(['turno' => $valor]) }}">
                         {{ $texto }} <span class="badge text-bg-light">{{ $contadorTurno[$valor] ?? 0 }}</span>
                     </a>
                 </li>
@@ -161,7 +170,7 @@
         <div class="d-flex flex-wrap gap-1 ms-md-auto">
             @foreach (\App\Enums\EstadoReserva::cases() as $caso)
                 @php $activo = $filtroEstado === $caso; @endphp
-                <a href="{{ $enlace(['estado' => $activo ? null : $caso->value]) }}"
+                <a href="{{ $enlace(['estado' => $activo ? null : $caso->value]) }}" data-conservar-posicion
                    class="btn btn-sm {{ $activo ? 'btn-'.$caso->color() : 'btn-outline-'.$caso->color() }}"
                    @if ($activo) aria-pressed="true" @endif>
                     {{ $caso->etiqueta() }} {{ $contadorEstado[$caso->value] ?? 0 }}
@@ -218,6 +227,50 @@
 @push('scripts')
 <script>
 (function () {
+    // ---- Conservar la posición de la pantalla al cambiar de día, filtrar o confirmar/rechazar ----
+    // La página se recarga, pero vuelve al mismo sitio en vez de saltar arriba.
+    const CLAVE_POSICION = 'agenda-posicion';
+    function guardarPosicion() {
+        try {
+            sessionStorage.setItem(CLAVE_POSICION, JSON.stringify({ y: window.scrollY, t: Date.now() }));
+        } catch (e) { /* sin almacenamiento: simplemente no se recuerda */ }
+    }
+    document.querySelectorAll('[data-conservar-posicion]').forEach(function (enlace) {
+        enlace.addEventListener('click', guardarPosicion);
+    });
+    document.querySelectorAll('main form').forEach(function (form) {
+        form.addEventListener('submit', guardarPosicion);
+    });
+
+    // ---- Pendientes: plegadas por defecto; si el usuario las abre, se recuerda ----
+    const listaPendientes = document.getElementById('lista-pendientes');
+    const botonPendientes = document.getElementById('boton-pendientes');
+    if (listaPendientes && botonPendientes) {
+        let abierta = false;
+        try { abierta = localStorage.getItem('agenda-pendientes-abierta') === '1'; } catch (e) {}
+        if (abierta) {
+            listaPendientes.classList.add('show'); // sin animación, antes de recolocar la pantalla
+            botonPendientes.setAttribute('aria-expanded', 'true');
+            botonPendientes.textContent = 'Ocultar lista';
+        }
+        listaPendientes.addEventListener('show.bs.collapse', function () {
+            botonPendientes.textContent = 'Ocultar lista';
+            try { localStorage.setItem('agenda-pendientes-abierta', '1'); } catch (e) {}
+        });
+        listaPendientes.addEventListener('hide.bs.collapse', function () {
+            botonPendientes.textContent = 'Ver lista';
+            try { localStorage.removeItem('agenda-pendientes-abierta'); } catch (e) {}
+        });
+    }
+
+    try {
+        const guardada = JSON.parse(sessionStorage.getItem(CLAVE_POSICION) || 'null');
+        sessionStorage.removeItem(CLAVE_POSICION);
+        if (guardada && Date.now() - guardada.t < 15000) {
+            window.scrollTo(0, guardada.y);
+        }
+    } catch (e) {}
+
     // Pulsar en cualquier parte de una reserva abre su ficha (salvo en botones y enlaces)
     document.querySelectorAll('[data-href]').forEach(function (fila) {
         fila.addEventListener('click', function (e) {
@@ -239,9 +292,15 @@
         if (e.key === 'ArrowRight') document.getElementById('dia-siguiente').click();
     });
 
-    // Que el día elegido se vea en la tira (en móvil se desplaza)
+    // Que el día elegido quede centrado en la tira (en móvil se desplaza).
+    // Solo se mueve la tira en horizontal; scrollIntoView movía también la página entera.
     const elegido = document.getElementById('dia-seleccionado');
-    if (elegido) elegido.scrollIntoView({ block: 'nearest', inline: 'center' });
+    if (elegido) {
+        const tira = elegido.closest('.tira-dias');
+        const caja = tira.getBoundingClientRect();
+        const dia = elegido.getBoundingClientRect();
+        tira.scrollLeft += (dia.left + dia.width / 2) - (caja.left + caja.width / 2);
+    }
 })();
 </script>
 @endpush

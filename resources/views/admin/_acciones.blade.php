@@ -1,8 +1,10 @@
 {{-- Botones según el estado:
      pendiente  → confirmar / rechazar
-     confirmada → cancelar (y "no presentado" cuando ya pasó la hora) --}}
+     confirmada → cancelar (y "no presentado" cuando ya pasó la hora)
+     día pasado → solo "no presentado" --}}
 @php
-    $acciones = match ($reserva->estado) {
+    $diaPasado = $reserva->esDeUnDiaPasado();
+    $acciones = $diaPasado ? [] : match ($reserva->estado) {
         \App\Enums\EstadoReserva::Pendiente => [
             ['confirmada', 'Confirmar', 'btn-success', null],
             ['rechazada', 'Rechazar', 'btn-outline-danger', '¿Rechazar esta reserva?'],
@@ -15,7 +17,14 @@
         ]),
         default => [], // rechazada, cancelada y no presentado son estados finales
     };
+    if ($diaPasado && $reserva->puedeMarcarseNoPresentado()) {
+        $acciones = [['ausente', 'No presentado', 'btn-outline-dark', '¿Marcar que el cliente no se presentó?']];
+    }
 @endphp
+
+@if ($diaPasado && $reserva->estado === \App\Enums\EstadoReserva::Pendiente)
+    <span class="small text-body-secondary">Quedó sin confirmar</span>
+@endif
 
 <div class="d-inline-flex flex-wrap gap-1">
     @foreach ($acciones as [$valor, $texto, $clase, $confirmacion])

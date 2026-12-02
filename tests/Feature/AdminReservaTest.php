@@ -185,6 +185,45 @@ class AdminReservaTest extends TestCase
             ->assertSee('No se presentó en 1 reserva(s)');
     }
 
+    public function test_en_dias_pasados_solo_se_marca_no_presentado(): void
+    {
+        $confirmada = $this->reserva(); // 01/12 14:00
+        $this->servicio->cambiarEstado($confirmada, EstadoReserva::Confirmada);
+        $pendiente = $this->reserva(['hora' => '13:30', 'zona' => 'interior']);
+
+        Carbon::setTestNow('2026-12-02 10:00:00'); // al día siguiente
+
+        foreach ([[$confirmada, 'cancelada'], [$pendiente, 'confirmada'], [$pendiente, 'rechazada']] as [$r, $estado]) {
+            $this->actingAs($this->admin)
+                ->patch("/admin/reservas/{$r->id}/estado", ['estado' => $estado])
+                ->assertSessionHas('error');
+        }
+        $this->assertSame(EstadoReserva::Confirmada, $confirmada->fresh()->estado);
+        $this->assertSame(EstadoReserva::Pendiente, $pendiente->fresh()->estado);
+
+        $this->actingAs($this->admin)
+            ->patch("/admin/reservas/{$confirmada->id}/estado", ['estado' => 'ausente'])
+            ->assertSessionHas('exito');
+        $this->assertSame(EstadoReserva::NoPresentado, $confirmada->fresh()->estado);
+    }
+
+    public function test_la_agenda_de_un_dia_pasado_no_ofrece_confirmar_ni_cancelar(): void
+    {
+        $confirmada = $this->reserva();
+        $this->servicio->cambiarEstado($confirmada, EstadoReserva::Confirmada);
+        $this->reserva(['hora' => '13:30', 'zona' => 'interior']); // se queda pendiente
+
+        Carbon::setTestNow('2026-12-02 10:00:00');
+
+        $this->actingAs($this->admin)
+            ->get('/admin?fecha=2026-12-01')
+            ->assertOk()
+            ->assertDontSee('value="confirmada"', false)
+            ->assertDontSee('value="cancelada"', false)
+            ->assertSee('value="ausente"', false)
+            ->assertSee('Quedó sin confirmar');
+    }
+
     public function test_no_presentado_libera_la_mesa(): void
     {
         $r = $this->reserva(['comensales' => 4]); // llena la terraza
