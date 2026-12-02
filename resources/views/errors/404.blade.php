@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Página no encontrada · Camino de la Huerta')
+@section('title', 'Página no encontrada · '.config('restaurante.nombre'))
 
 @section('content')
     @include('errors._contenido', [

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Política de privacidad · Camino de la Huerta')
+@section('title', 'Política de privacidad · '.config('restaurante.nombre'))
 
 @section('content')
 <div class="row justify-content-center">
@@ -11,8 +11,8 @@
             y la Ley Orgánica 3/2018 de Protección de Datos Personales y garantía de los derechos digitales.</p>
 
         <h2 class="h5 mt-4">Responsable del tratamiento</h2>
-        <p>Restaurante Camino de la Huerta ([titular y NIF]), Carretera de Íllora 65, 18350 Alomartes (Granada).
-            Email: <a href="mailto:caminodelahuertarestaurant@gmail.com">caminodelahuertarestaurant@gmail.com</a>.</p>
+        <p>{{ config('restaurante.nombre_completo') }} ({{ config('restaurante.titular') }}, NIF {{ config('restaurante.nif') }}), {{ config('restaurante.direccion') }}.
+            Email: <a href="mailto:{{ config('restaurante.email') }}">{{ config('restaurante.email') }}</a>.</p>
 
         <h2 class="h5 mt-4">Qué datos tratamos</h2>
         <ul>
@@ -48,7 +48,7 @@
         <p>Puedes pedir el acceso, la rectificación o la supresión de tus datos, y oponerte o limitar su tratamiento,
             así como solicitar su portabilidad. Desde <strong>Mi perfil</strong> puedes corregir tus datos, descargarlos y borrar
             tu cuenta. Para lo demás, o si lo prefieres, escríbenos a
-            <a href="mailto:caminodelahuertarestaurant@gmail.com">caminodelahuertarestaurant@gmail.com</a>
+            <a href="mailto:{{ config('restaurante.email') }}">{{ config('restaurante.email') }}</a>
             indicando tu nombre y el email de tu cuenta. Si crees que no hemos atendido bien tu solicitud, puedes
             reclamar ante la <a href="https://www.aepd.es" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
 

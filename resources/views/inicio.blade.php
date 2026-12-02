@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Inicio · Camino de la Huerta')
+@section('title', 'Inicio · '.config('restaurante.nombre'))
 
 @section('content')
     <div class="px-3 py-4 p-md-5 mb-4 bg-white rounded-3 border text-center">
-        <h1 class="display-5 fw-bold">Restaurante Camino de la Huerta</h1>
-        <p class="lead mb-4">Carnes a la brasa y cocina de mercado en Alomartes (Íllora, Granada).</p>
+        <h1 class="display-5 fw-bold">{{ config('restaurante.nombre_completo') }}</h1>
+        <p class="lead mb-4">Carnes a la brasa y cocina de mercado en Alomartes (Granada).</p>
 
         {{-- Móvil: botones apilados a lo ancho con separación. Desde sm: en línea y centrados --}}
         <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
@@ -28,7 +28,7 @@
         <div class="col-md-4">
             <div class="card h-100"><div class="card-body">
                 <h2 class="h5">Dónde estamos</h2>
-                <p class="mb-0 small">Carretera de Íllora 65, 18350 Alomartes (Granada).</p>
+                <p class="mb-0 small">{{ config('restaurante.direccion') }}.</p>
             </div></div>
         </div>
         <div class="col-md-4">

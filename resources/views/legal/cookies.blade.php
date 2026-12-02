@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Política de cookies · Camino de la Huerta')
+@section('title', 'Política de cookies · '.config('restaurante.nombre'))
 
 @section('content')
 <div class="row justify-content-center">

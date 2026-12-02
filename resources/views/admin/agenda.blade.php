@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Reservas · Camino de la Huerta')
+@section('title', 'Reservas · '.config('restaurante.nombre'))
 
 @php
     // Enlace al panel conservando los filtros actuales; $cambios sobrescribe valores

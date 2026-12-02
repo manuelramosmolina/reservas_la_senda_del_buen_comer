@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Días cerrados · Camino de la Huerta')
+@section('title', 'Días cerrados · '.config('restaurante.nombre'))
 
 @php
     $nombresDia = ['', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];

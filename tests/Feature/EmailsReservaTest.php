@@ -107,7 +107,7 @@ class EmailsReservaTest extends TestCase
 
         $email = new ReservaConfirmada($reserva);
 
-        $email->assertHasSubject('Tu reserva está confirmada · Camino de la Huerta');
+        $email->assertHasSubject('Tu reserva está confirmada · '.config('restaurante.nombre'));
         $email->assertSeeInHtml('Hola, Ana');
         $email->assertSeeInHtml('Martes 1 de diciembre');
         $email->assertSeeInHtml('14:00');

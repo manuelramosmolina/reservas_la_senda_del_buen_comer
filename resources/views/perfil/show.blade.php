@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Mi perfil · Camino de la Huerta')
+@section('title', 'Mi perfil · '.config('restaurante.nombre'))
 
 @section('content')
 <div class="row justify-content-center">

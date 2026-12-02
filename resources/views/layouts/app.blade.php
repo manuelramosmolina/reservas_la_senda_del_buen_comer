@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Restaurante Camino de la Huerta')</title>
+    <title>@yield('title', config('restaurante.nombre_completo'))</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     @stack('styles')
@@ -12,7 +12,7 @@
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
-        <a class="navbar-brand" href="{{ route('inicio') }}">Camino de la Huerta</a>
+        <a class="navbar-brand" href="{{ route('inicio') }}">{{ config('restaurante.nombre') }}</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
                 aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
             <span class="navbar-toggler-icon"></span>
@@ -67,7 +67,7 @@
 
 <footer class="bg-dark text-light py-3 mt-auto">
     <div class="container small text-center">
-        <div>Restaurante Camino de la Huerta · Carretera de Íllora 65, Alomartes (Granada)</div>
+        <div>{{ config('restaurante.nombre_completo') }} · {{ config('restaurante.direccion') }}</div>
         <nav class="my-1" aria-label="Información legal">
             <a href="{{ route('legal.aviso') }}" class="link-light link-underline-opacity-0 mx-2">Aviso legal</a>
             <a href="{{ route('legal.privacidad') }}" class="link-light link-underline-opacity-0 mx-2">Privacidad</a>

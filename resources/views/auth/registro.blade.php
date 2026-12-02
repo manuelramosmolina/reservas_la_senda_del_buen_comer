@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Registro · Camino de la Huerta')
+@section('title', 'Registro · '.config('restaurante.nombre'))
 
 @section('content')
 <div class="row justify-content-center">
@@ -57,7 +57,7 @@
                     </div>
 
                     <p class="small text-muted">
-                        Responsable: Restaurante Camino de la Huerta. Finalidad: gestionar tu cuenta y tus reservas.
+                        Responsable: {{ config('restaurante.nombre_completo') }}. Finalidad: gestionar tu cuenta y tus reservas.
                         Puedes acceder, rectificar o suprimir tus datos, como se explica en la política de privacidad.
                     </p>
 

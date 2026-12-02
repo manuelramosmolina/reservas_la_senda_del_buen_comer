@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Mesas · Camino de la Huerta')
+@section('title', 'Mesas · '.config('restaurante.nombre'))
 
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Aviso legal · Camino de la Huerta')
+@section('title', 'Aviso legal · '.config('restaurante.nombre'))
 
 @section('content')
 <div class="row justify-content-center">
@@ -12,11 +12,11 @@
 
         <h2 class="h5 mt-4">Titular</h2>
         <ul>
-            <li><strong>Nombre comercial:</strong> Restaurante Camino de la Huerta</li>
-            <li><strong>Titular:</strong> [Nombre y apellidos o razón social del titular]</li>
-            <li><strong>NIF:</strong> [NIF del titular]</li>
-            <li><strong>Domicilio:</strong> Carretera de Íllora 65, 18350 Alomartes (Granada)</li>
-            <li><strong>Email:</strong> <a href="mailto:caminodelahuertarestaurant@gmail.com">caminodelahuertarestaurant@gmail.com</a></li>
+            <li><strong>Nombre comercial:</strong> {{ config('restaurante.nombre_completo') }}</li>
+            <li><strong>Titular:</strong> {{ config('restaurante.titular') }}</li>
+            <li><strong>NIF:</strong> {{ config('restaurante.nif') }}</li>
+            <li><strong>Domicilio:</strong> {{ config('restaurante.direccion') }}</li>
+            <li><strong>Email:</strong> <a href="mailto:{{ config('restaurante.email') }}">{{ config('restaurante.email') }}</a></li>
             <li><strong>Teléfono:</strong> {{ config('restaurante.telefono') }}</li>
         </ul>
 

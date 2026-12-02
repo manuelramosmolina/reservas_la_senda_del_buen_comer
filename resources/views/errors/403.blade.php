@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Acceso no permitido · Camino de la Huerta')
+@section('title', 'Acceso no permitido · '.config('restaurante.nombre'))
 
 @section('content')
     @include('errors._contenido', [

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Sesión caducada · Camino de la Huerta')
+@section('title', 'Sesión caducada · '.config('restaurante.nombre'))
 
 @section('content')
     @include('errors._contenido', [

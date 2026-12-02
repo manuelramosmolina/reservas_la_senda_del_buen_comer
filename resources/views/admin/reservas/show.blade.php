@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Reserva de '.$reserva->user->name.' · Camino de la Huerta')
+@section('title', 'Reserva de '.$reserva->user->name.' · '.config('restaurante.nombre'))
 
 @php
     $fechaTexto = ucfirst($reserva->fecha->copy()->locale('es')->isoFormat('dddd D [de] MMMM [de] YYYY'));

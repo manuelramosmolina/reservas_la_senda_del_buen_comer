@@ -19,7 +19,7 @@ class ReservaConfirmada extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Tu reserva está confirmada · Camino de la Huerta');
+        return new Envelope(subject: 'Tu reserva está confirmada · '.config('restaurante.nombre'));
     }
 
     public function content(): Content

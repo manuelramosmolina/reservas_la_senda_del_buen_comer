@@ -82,7 +82,7 @@ class PerfilController extends Controller
 
         return response()
             ->json($datos, 200, [], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
-            ->header('Content-Disposition', 'attachment; filename="mis-datos-camino-de-la-huerta.json"');
+            ->header('Content-Disposition', 'attachment; filename="mis-datos-reservas.json"');
     }
 
     /** Supresión: borra la cuenta y, en cascada, sus reservas (las mesas quedan libres). */

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Demasiados intentos · Camino de la Huerta')
+@section('title', 'Demasiados intentos · '.config('restaurante.nombre'))
 
 @section('content')
     @include('errors._contenido', [

@@ -2,7 +2,7 @@
 
 @php $editando = $mesa->exists; @endphp
 
-@section('title', ($editando ? 'Editar mesa' : 'Nueva mesa').' · Camino de la Huerta')
+@section('title', ($editando ? 'Editar mesa' : 'Nueva mesa').' · '.config('restaurante.nombre'))
 
 @section('content')
 <div class="row justify-content-center">

@@ -14,5 +14,5 @@ Hacer otra reserva
 </x-mail::button>
 
 Un saludo,<br>
-Restaurante Camino de la Huerta
+{{ config('restaurante.nombre_completo') }}
 </x-mail::message>

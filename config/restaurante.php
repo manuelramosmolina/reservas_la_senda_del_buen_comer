@@ -9,7 +9,14 @@
 */
 
 return [
-    'telefono' => '626 70 21 86',
+    // Datos del restaurante. SON FICTICIOS: la web es una demostración para el proyecto de fin de grado.
+    'nombre' => 'La Senda del Buen Comer',
+    'nombre_completo' => 'Restaurante La Senda del Buen Comer',
+    'titular' => 'La Senda del Buen Comer S.L. (empresa ficticia)',
+    'nif' => 'B00000000 (ficticio)',
+    'direccion' => 'Plaza El Llanillo 123, 18350 Alomartes (Granada)',
+    'email' => 'reservas@lasendadelbuencomer.test',
+    'telefono' => '958 000 000',
 
     'max_comensales' => 10,
     'dias_antelacion' => 30,

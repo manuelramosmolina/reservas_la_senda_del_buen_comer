@@ -108,7 +108,7 @@ class PerfilTest extends TestCase
         $respuesta = $this->actingAs($this->cliente)->get('/perfil/mis-datos');
 
         $respuesta->assertOk()
-            ->assertHeader('Content-Disposition', 'attachment; filename="mis-datos-camino-de-la-huerta.json"')
+            ->assertHeader('Content-Disposition', 'attachment; filename="mis-datos-reservas.json"')
             ->assertJsonPath('usuario.email', 'ana@example.com')
             ->assertJsonCount(1, 'reservas')
             ->assertJsonPath('reservas.0.mesas.0', 'I-1');
