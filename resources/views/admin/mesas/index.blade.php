@@ -5,7 +5,7 @@
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h1 class="h3 mb-0">Mesas</h1>
-        <a href="{{ route('admin.mesas.create') }}" class="btn btn-warning">Nueva mesa</a>
+        <a href="{{ route('admin.mesas.create') }}" class="btn btn-cobre">Nueva mesa</a>
     </div>
 
     <p class="text-muted small">
@@ -28,7 +28,7 @@
             <div class="list-group">
                 @foreach ($mesas as $mesa)
                     <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2
-                                {{ $mesa->activa ? '' : 'bg-light text-muted' }}">
+                                {{ $mesa->activa ? '' : 'bg-body-tertiary text-body-secondary' }}">
                         <div>
                             <span class="fw-semibold">{{ $mesa->nombre }}</span>
                             <span class="ms-1">· {{ $mesa->capacidad }} pers.</span>
@@ -41,7 +41,7 @@
                         </div>
 
                         <div class="d-flex gap-1">
-                            <a href="{{ route('admin.mesas.edit', $mesa) }}" class="btn btn-outline-dark btn-sm">Editar</a>
+                            <a href="{{ route('admin.mesas.edit', $mesa) }}" class="btn btn-outline-secondary btn-sm">Editar</a>
                             <form action="{{ route('admin.mesas.activa', $mesa) }}" method="POST"
                                   @if ($mesa->activa) onsubmit="return confirm('¿Desactivar la mesa {{ $mesa->nombre }}?');" @endif>
                                 @csrf

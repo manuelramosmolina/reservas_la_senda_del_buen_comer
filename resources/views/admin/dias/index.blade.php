@@ -43,7 +43,7 @@
                                 @error('motivo') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-dark w-100 mt-3">Cerrar</button>
+                        <button type="submit" class="btn btn-cobre w-100 mt-3">Cerrar</button>
                     </form>
                 </div>
             </div>

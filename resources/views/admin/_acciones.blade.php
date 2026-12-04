@@ -11,14 +11,14 @@
         ],
         \App\Enums\EstadoReserva::Confirmada => array_filter([
             $reserva->puedeMarcarseNoPresentado()
-                ? ['ausente', 'No presentado', 'btn-outline-dark', '¿Marcar que el cliente no se presentó?']
+                ? ['ausente', 'No presentado', 'btn-outline-secondary', '¿Marcar que el cliente no se presentó?']
                 : null,
             ['cancelada', 'Cancelar', 'btn-outline-secondary', '¿Cancelar esta reserva confirmada?'],
         ]),
         default => [], // rechazada, cancelada y no presentado son estados finales
     };
     if ($diaPasado && $reserva->puedeMarcarseNoPresentado()) {
-        $acciones = [['ausente', 'No presentado', 'btn-outline-dark', '¿Marcar que el cliente no se presentó?']];
+        $acciones = [['ausente', 'No presentado', 'btn-outline-secondary', '¿Marcar que el cliente no se presentó?']];
     }
 @endphp
 

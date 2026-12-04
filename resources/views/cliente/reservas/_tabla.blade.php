@@ -26,8 +26,8 @@
 
 {{-- Tablet y escritorio --}}
 <div class="table-responsive d-none d-md-block">
-    <table class="table table-hover align-middle bg-white border">
-        <thead class="table-light">
+    <table class="table table-hover align-middle border">
+        <thead>
             <tr>
                 <th>Fecha</th>
                 <th>Turno</th>

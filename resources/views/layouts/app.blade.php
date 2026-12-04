@@ -1,93 +1,73 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', config('restaurante.nombre_completo'))</title>
 
+    {{-- Modo claro u oscuro antes de pintar nada, para que no parpadee:
+         el que eligió el usuario con el botón o, si no eligió, el de su sistema --}}
+    <script>
+        (function () {
+            var modo = null;
+            try { modo = localStorage.getItem('senda-modo'); } catch (e) {}
+            if (modo !== 'claro' && modo !== 'oscuro') {
+                modo = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+            }
+            document.documentElement.setAttribute('data-bs-theme', modo === 'oscuro' ? 'dark' : 'light');
+        })();
+    </script>
+
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" href="{{ asset('img/favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('img/apple-touch-icon.png') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ asset('css/senda.css') }}" rel="stylesheet">
     @stack('styles')
 </head>
-<body class="d-flex flex-column min-vh-100 bg-light">
+<body class="d-flex flex-column min-vh-100">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand" href="{{ route('inicio') }}">{{ config('restaurante.nombre') }}</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
-                aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+<a href="#contenido" class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-cobre">Saltar al contenido</a>
 
-        <div class="collapse navbar-collapse" id="menu">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="{{ route('inicio') }}">Inicio</a></li>
-                @auth
-                    @if (auth()->user()->esAdmin())
-                        <li class="nav-item"><a class="nav-link @if (request()->routeIs('admin.agenda')) active @endif" href="{{ route('admin.agenda') }}">Reservas</a></li>
-                        <li class="nav-item"><a class="nav-link @if (request()->routeIs('admin.mesas.*')) active @endif" href="{{ route('admin.mesas.index') }}">Mesas</a></li>
-                        <li class="nav-item"><a class="nav-link @if (request()->routeIs('admin.dias.*')) active @endif" href="{{ route('admin.dias.index') }}">Días cerrados</a></li>
-                    @else
-                        <li class="nav-item"><a class="nav-link" href="{{ route('cliente.reservas.create') }}">Reservar</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('cliente.reservas.index') }}">Mis reservas</a></li>
-                    @endif
-                @endauth
-            </ul>
+<x-cabecera />
 
-            <ul class="navbar-nav align-items-lg-center gap-lg-2">
-                @guest
-                    <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Entrar</a></li>
-                    <li class="nav-item"><a class="btn btn-warning btn-sm" href="{{ route('registro') }}">Registrarse</a></li>
-                @else
-                    <li class="nav-item">
-                        <a class="nav-link @if (request()->routeIs('perfil.*')) active @endif" href="{{ route('perfil.show') }}"
-                           title="Mi perfil">{{ auth()->user()->name }}</a>
-                    </li>
-                    <li class="nav-item">
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-light btn-sm">Salir</button>
-                        </form>
-                    </li>
-                @endguest
-            </ul>
-        </div>
-    </div>
-</nav>
-
-<main class="container py-4 flex-grow-1">
-    @if (session('exito'))
-        <div class="alert alert-success" role="alert">{{ session('exito') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
-    @endif
-
+{{-- Las páginas con fotos a todo el ancho (portada, entrar, reservar) usan @section('ancho', 'completo') --}}
+<main id="contenido" class="flex-grow-1 @unless (\Illuminate\Support\Facades\View::hasSection('ancho')) container py-4 py-lg-5 @endunless">
     @yield('content')
 </main>
 
-<footer class="bg-dark text-light py-3 mt-auto">
-    <div class="container small text-center">
-        <div>{{ config('restaurante.nombre_completo') }} · {{ config('restaurante.direccion') }}</div>
-        <nav class="my-1" aria-label="Información legal">
-            <a href="{{ route('legal.aviso') }}" class="link-light link-underline-opacity-0 mx-2">Aviso legal</a>
-            <a href="{{ route('legal.privacidad') }}" class="link-light link-underline-opacity-0 mx-2">Privacidad</a>
-            <a href="{{ route('legal.cookies') }}" class="link-light link-underline-opacity-0 mx-2">Cookies</a>
-        </nav>
-        <div class="text-secondary">Proyecto de fin de grado DAW · datos de ejemplo</div>
+<x-pie />
+
+{{-- Avisos flotantes (sesión cerrada, reserva enviada, errores...). Los de éxito se cierran solos --}}
+@if (session('exito') || session('error'))
+    <div class="toast-container position-fixed top-0 end-0 p-3 aviso-flotante">
+        @if (session('exito'))
+            <div class="toast align-items-center border-0 shadow" role="status" aria-live="polite" data-bs-delay="5000">
+                <div class="d-flex">
+                    <div class="toast-body d-flex align-items-center gap-2">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-success flex-shrink-0" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                        {{ session('exito') }}
+                    </div>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+                </div>
+            </div>
+        @endif
+        @if (session('error'))
+            <div class="toast align-items-center border-0 shadow" role="alert" aria-live="assertive" data-bs-autohide="false">
+                <div class="d-flex">
+                    <div class="toast-body d-flex align-items-center gap-2">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-danger flex-shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+                        {{ session('error') }}
+                    </div>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+                </div>
+            </div>
+        @endif
     </div>
-</footer>
+@endif
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    // Abre el calendario al pulsar en cualquier parte de un campo de fecha
-    // (por defecto algunos navegadores solo lo abren desde el icono).
-    document.addEventListener('click', function (e) {
-        const campo = e.target.closest('input[type="date"]');
-        if (campo && typeof campo.showPicker === 'function') {
-            try { campo.showPicker(); } catch (err) { /* navegador sin soporte: se escribe a mano */ }
-        }
-    });
-</script>
+<script src="{{ asset('js/senda.js') }}"></script>
 @stack('scripts')
 </body>
 </html>

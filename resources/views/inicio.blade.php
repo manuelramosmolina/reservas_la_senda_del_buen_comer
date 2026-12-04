@@ -1,41 +1,82 @@
 @extends('layouts.app')
 
 @section('title', 'Inicio · '.config('restaurante.nombre'))
+@section('ancho', 'completo')
 
 @section('content')
-    <div class="px-3 py-4 p-md-5 mb-4 bg-white rounded-3 border text-center">
-        <h1 class="display-5 fw-bold">{{ config('restaurante.nombre_completo') }}</h1>
-        <p class="lead mb-4">Carnes a la brasa y cocina de mercado en Alomartes (Granada).</p>
+    @php
+        // El administrador no reserva: sus botones llevan al panel
+        $urlReservar = auth()->user()?->esAdmin() ? route('admin.agenda') : route('cliente.reservas.create');
+    @endphp
 
-        {{-- Móvil: botones apilados a lo ancho con separación. Desde sm: en línea y centrados --}}
-        <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
-            @auth
-                <a class="btn btn-warning btn-lg px-4" href="{{ route('panel') }}">Ir a mi zona</a>
-            @else
-                <a class="btn btn-warning btn-lg px-4" href="{{ route('registro') }}">Crear cuenta para reservar</a>
-                <a class="btn btn-outline-dark btn-lg px-4" href="{{ route('login') }}">Ya tengo cuenta</a>
-            @endauth
+    {{-- ===== Portada ===== --}}
+    <section class="portada">
+        <picture>
+            <source media="(max-width: 800px)" srcset="{{ asset('img/portada-800.jpg') }}">
+            <img src="{{ asset('img/portada.jpg') }}" alt="" class="portada__imagen">
+        </picture>
+        <div class="portada__velo"></div>
+        <div class="container position-relative pb-5 pt-5 mb-lg-4">
+            <div class="portada__texto">
+                <p class="antetitulo mb-3">Alomartes · Granada</p>
+                <h1 class="mb-3">Carnes a la brasa y cocina de mercado</h1>
+                <p class="fs-5 mb-4">Fuego de leña, producto de la tierra y una mesa sin prisas. Reserva en un minuto y te confirmamos por correo.</p>
+                <div class="d-grid gap-3 d-sm-flex">
+                    @if (auth()->user()?->esAdmin())
+                        <a class="btn btn-cobre btn-lg px-4" href="{{ route('admin.agenda') }}">Ir al panel</a>
+                    @else
+                        <a class="btn btn-cobre btn-lg px-4" href="{{ route('cliente.reservas.create') }}">Reservar mesa</a>
+                    @endif
+                    <a class="btn btn-claro btn-lg px-4" href="#casa">Conoce la casa</a>
+                </div>
+            </div>
         </div>
-    </div>
+    </section>
 
-    <div class="row g-3">
-        <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
-                <h2 class="h5">Horario</h2>
-                <p class="mb-0 small">Martes a domingo, comidas y cenas.<br>Lunes cerrado.</p>
-            </div></div>
+    {{-- ===== La casa ===== --}}
+    <section id="casa" class="container py-5 mt-lg-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <h2 class="titulo-grande mb-0">La casa</h2>
+            <p class="text-body-secondary mb-0" style="max-width: 29rem">Una sala con la cocina a la vista, una bodega para elegir sin prisa y una terraza para las noches de verano.</p>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
-                <h2 class="h5">Dónde estamos</h2>
-                <p class="mb-0 small">{{ config('restaurante.direccion') }}.</p>
-            </div></div>
+        <div class="row g-4">
+            <div class="col-md-4"><x-foto foto="chuleton-parrilla" alt="Chuletón trinchado junto a la parrilla con las brasas encendidas" titulo="La brasa" clase="foto-casa" /></div>
+            <div class="col-md-4"><x-foto foto="bodega" alt="Bodega con botelleros de madera" titulo="La bodega" clase="foto-casa" /></div>
+            <div class="col-md-4"><x-foto foto="terraza" alt="Terraza al anochecer con velas" titulo="La terraza" clase="foto-casa" /></div>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
-                <h2 class="h5">Reservas online</h2>
-                <p class="mb-0 small">Elige fecha, turno y zona (interior o terraza).</p>
-            </div></div>
+    </section>
+
+    {{-- ===== Para compartir ===== --}}
+    <section class="container pb-5">
+        <h2 class="titulo-grande mb-3">Para compartir,<br><em>al centro de la mesa</em></h2>
+        <p class="fs-5 text-body-secondary mb-4" style="max-width: 48rem">Platos pensados para pedir varios y probar de todo. Ideal para grupos: reserva online para hasta {{ config('restaurante.max_comensales') }} personas.</p>
+        <a href="{{ $urlReservar }}" class="enlace-subrayado">Reservar para un grupo</a>
+    </section>
+
+    <section class="container pb-5">
+        <x-foto foto="mesa-compartir" alt="Mesa de madera con platos para compartir, pan y velas" clase="foto-panoramica" tamanos="100vw" />
+    </section>
+
+    {{-- ===== Platos ===== --}}
+    <section class="container pb-5" aria-label="Algunos platos">
+        <div class="row g-4">
+            <div class="col-md-4"><x-foto foto="chuleton-pizarra" alt="Chuletón a la brasa sobre pizarra" titulo="Chuletón a la brasa" clase="foto-alta" /></div>
+            <div class="col-md-4"><x-foto foto="verduras-brasa" alt="Verduras a la brasa sobre salsa de pimiento con avellanas" titulo="Verduras de la huerta a la brasa" clase="foto-alta" /></div>
+            <div class="col-md-4"><x-foto foto="postre-emplatado" alt="Cocinero emplatando un postre" titulo="Postres de la casa" clase="foto-alta" /></div>
         </div>
-    </div>
+    </section>
+
+    {{-- ===== Sobremesa ===== --}}
+    <section class="container py-5 mb-lg-4">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <x-foto foto="sobremesa" alt="Postre flambeado y copa de vino junto a la cocina" clase="foto-natural" tamanos="(min-width: 992px) 520px, 100vw" />
+            </div>
+            <div class="col-lg-6">
+                <h2 class="titulo-grande mb-3">Quédate a la <em>sobremesa</em></h2>
+                <p class="fs-5 text-body-secondary mb-4">Aquí nadie te mete prisa. Cocina a la vista, fuego de leña y un postre para alargar la noche. Reserva tu mesa y ven a disfrutar sin mirar el reloj.</p>
+                <a class="btn btn-cobre btn-lg px-4" href="{{ $urlReservar }}">Reservar mesa</a>
+            </div>
+        </div>
+    </section>
 @endsection

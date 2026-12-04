@@ -1,0 +1,172 @@
+/* ==========================================================================
+   La Senda del Buen Comer · estilos propios sobre Bootstrap 5.3
+   - Colores de la marca para el modo claro y el modo oscuro (data-bs-theme)
+   - Tipografías propias (servidas desde /fonts, sin llamadas a Google)
+   - Piezas de la portada y de las fotos
+   ========================================================================== */
+
+/* ---------- Tipografías (licencia SIL Open Font License, ver /fonts) ---------- */
+@font-face { font-family: "Source Sans 3"; src: url("../fonts/SourceSans3-Regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("../fonts/SourceSans3-SemiBold.woff") format("woff"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("../fonts/PlayfairDisplay-Medium.woff") format("woff"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("../fonts/PlayfairDisplay-MediumItalic.woff") format("woff"); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("../fonts/PlayfairDisplay-Bold.woff") format("woff"); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* ---------- Colores: modo claro ---------- */
+:root,
+[data-bs-theme="light"] {
+    --bs-body-font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bs-body-bg: #faf6f0;
+    --bs-body-bg-rgb: 250, 246, 240;
+    --bs-body-color: #231f1c;
+    --bs-body-color-rgb: 35, 31, 28;
+    --bs-secondary-color: rgba(35, 31, 28, .72);
+    --bs-secondary-bg: #ebe2d5;
+    --bs-secondary-bg-rgb: 235, 226, 213;
+    --bs-tertiary-bg: #f3ece2;
+    --bs-tertiary-bg-rgb: 243, 236, 226;
+    --bs-border-color: #d8cdbf;
+    --bs-primary: #9a4f28;
+    --bs-primary-rgb: 154, 79, 40;
+    --bs-link-color: #9a4f28;
+    --bs-link-color-rgb: 154, 79, 40;
+    --bs-link-hover-color: #6e3518;
+    --bs-link-hover-color-rgb: 110, 53, 24;
+    --bs-focus-ring-color: rgba(154, 79, 40, .25);
+
+    --senda-marco: #ebe2d5;          /* cabecera y pie */
+    --senda-marco-borde: #d0c3b3;
+    --senda-acento: #9a4f28;         /* cobre: textos destacados */
+    --senda-campo: #ffffff;          /* fondo de los campos de formulario */
+    --senda-tarjeta: #ffffff;
+}
+
+/* ---------- Colores: modo oscuro ---------- */
+[data-bs-theme="dark"] {
+    --bs-body-bg: #171412;
+    --bs-body-bg-rgb: 23, 20, 18;
+    --bs-body-color: #f4ede3;
+    --bs-body-color-rgb: 244, 237, 227;
+    --bs-secondary-color: rgba(244, 237, 227, .75);
+    --bs-secondary-bg: #2a2521;
+    --bs-secondary-bg-rgb: 42, 37, 33;
+    --bs-tertiary-bg: #211d1a;
+    --bs-tertiary-bg-rgb: 33, 29, 26;
+    --bs-border-color: #3a332e;
+    --bs-primary: #e0a47a;
+    --bs-primary-rgb: 224, 164, 122;
+    --bs-link-color: #e0a47a;
+    --bs-link-color-rgb: 224, 164, 122;
+    --bs-link-hover-color: #f0c4a3;
+    --bs-link-hover-color-rgb: 240, 196, 163;
+    --bs-focus-ring-color: rgba(224, 164, 122, .3);
+
+    --senda-marco: #120f0e;
+    --senda-marco-borde: #2e2925;
+    --senda-acento: #e0a47a;
+    --senda-campo: #120f0e;
+    --senda-tarjeta: #211d1a;
+}
+
+/* ---------- Texto ---------- */
+h1, h2, .h1, .h2, .display-1, .display-5, .font-serif {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 500;
+}
+.titulo-grande { font-size: clamp(2rem, 4.5vw, 2.75rem); line-height: 1.12; }
+.antetitulo { letter-spacing: .2em; text-transform: uppercase; font-size: .8125rem; font-weight: 600; color: var(--senda-acento); }
+.text-cobre { color: var(--senda-acento) !important; }
+.font-sans { font-family: var(--bs-body-font-family) !important; }
+
+/* ---------- Botones en cobre ---------- */
+.btn-cobre {
+    --bs-btn-color: #f4ede3; --bs-btn-bg: #9a4f28; --bs-btn-border-color: #9a4f28;
+    --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #7f3f1f; --bs-btn-hover-border-color: #7f3f1f;
+    --bs-btn-active-color: #fff; --bs-btn-active-bg: #6e3518; --bs-btn-active-border-color: #6e3518;
+    --bs-btn-disabled-color: #f4ede3; --bs-btn-disabled-bg: #9a4f28; --bs-btn-disabled-border-color: #9a4f28;
+    --bs-btn-focus-shadow-rgb: 154, 79, 40;
+    font-weight: 600;
+}
+.btn-outline-cobre {
+    --bs-btn-color: var(--senda-acento); --bs-btn-border-color: var(--bs-border-color);
+    --bs-btn-hover-color: #f4ede3; --bs-btn-hover-bg: #9a4f28; --bs-btn-hover-border-color: #9a4f28;
+    --bs-btn-active-color: #f4ede3; --bs-btn-active-bg: #9a4f28; --bs-btn-active-border-color: #9a4f28;
+    --bs-btn-focus-shadow-rgb: 154, 79, 40;
+}
+.btn-check:checked + .btn-outline-cobre { color: #f4ede3; background-color: #9a4f28; border-color: #9a4f28; }
+.btn-claro { --bs-btn-color: #f4ede3; --bs-btn-border-color: rgba(244, 237, 227, .8); --bs-btn-hover-color: #171412; --bs-btn-hover-bg: #f4ede3; --bs-btn-hover-border-color: #f4ede3; }
+.enlace-subrayado { font-weight: 600; text-decoration: none; border-bottom: 2px solid currentColor; padding-bottom: 2px; color: var(--senda-acento); }
+
+/* ---------- Formularios y tarjetas ---------- */
+.form-control, .form-select { background-color: var(--senda-campo); }
+.form-control:focus, .form-select:focus { border-color: #c98b62; box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color); }
+.form-check-input:checked { background-color: #9a4f28; border-color: #9a4f28; }
+.form-check-input:focus { border-color: #c98b62; box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color); }
+.card { --bs-card-bg: var(--senda-tarjeta); }
+
+/* ---------- Cabecera y pie ---------- */
+.senda-marco { background-color: var(--senda-marco); }
+.cabecera { border-bottom: 1px solid var(--senda-marco-borde); }
+.pie { border-top: 1px solid var(--senda-marco-borde); }
+/* Marca: icono + texto con las proporciones del logo original (logo_texto.png),
+   pero con las fuentes de la web. Todo se calcula a partir del alto del icono (--alto). */
+.marca { --alto: 52px; display: inline-flex; align-items: center; gap: calc(var(--alto) * .06); color: var(--bs-body-color); text-decoration: none; }
+.marca:hover { color: var(--bs-body-color); }
+.marca img { height: var(--alto); width: auto; }
+.marca__texto { display: flex; flex-direction: column; line-height: 1; }
+.marca__nombre { font-family: "Playfair Display", Georgia, serif; font-weight: 500; text-transform: uppercase; font-size: calc(var(--alto) * .322); letter-spacing: .005em; }
+.marca__lema { font-family: "Source Sans 3", system-ui, sans-serif; font-weight: 400; font-size: calc(var(--alto) * .2); letter-spacing: .092em; margin-top: calc(var(--alto) * .04); }
+.marca--pie { --alto: 58px; }
+@media (min-width: 992px) { .cabecera .marca { --alto: 64px; } }
+[data-bs-theme="dark"] .logo-claro,
+[data-bs-theme="light"] .logo-oscuro { display: none; }
+
+.btn-modo { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--bs-secondary-color); background: transparent; display: inline-flex; align-items: center; justify-content: center; }
+.btn-modo:hover { color: var(--bs-body-color); background: rgba(var(--bs-body-color-rgb), .06); }
+[data-bs-theme="dark"] .icono-luna,
+[data-bs-theme="light"] .icono-sol { display: none; }
+
+.red-social { width: 44px; height: 44px; border: 1px solid var(--senda-marco-borde); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--bs-body-color); }
+.red-social:hover { color: var(--senda-acento); border-color: currentColor; }
+
+/* ---------- Avisos flotantes ---------- */
+.aviso-flotante { margin-top: 76px; z-index: 1090; }
+.aviso-flotante .toast { --bs-toast-bg: var(--senda-tarjeta); --bs-toast-max-width: 380px; font-size: 1rem; }
+
+/* ---------- Portada (siempre oscura: el texto va sobre la foto) ---------- */
+.portada { position: relative; min-height: 600px; display: flex; align-items: flex-end; overflow: hidden; color: #f4ede3; }
+.portada__imagen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% center; }
+.portada__velo { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(23, 20, 18, .92) 0%, rgba(23, 20, 18, .45) 60%, rgba(23, 20, 18, .25) 100%); }
+.portada__texto { position: relative; max-width: 40rem; }
+.portada h1 { font-weight: 700; font-size: clamp(2.4rem, 5.5vw, 4rem); line-height: 1.05; }
+.portada .antetitulo { color: #e0a47a; }
+.portada p { color: #e6dccf; }
+.cabecera-foto { position: relative; min-height: 300px; display: flex; align-items: flex-end; overflow: hidden; color: #f4ede3; }
+.cabecera-foto .portada__velo { background: linear-gradient(0deg, rgba(23, 20, 18, .85) 0%, rgba(23, 20, 18, .35) 100%); }
+.cabecera-foto .antetitulo { color: #e0a47a; }
+@media (min-width: 992px) {
+    .portada { min-height: 640px; }
+    .portada__velo { background: linear-gradient(90deg, rgba(23, 20, 18, .88) 0%, rgba(23, 20, 18, .55) 50%, rgba(23, 20, 18, .15) 100%); }
+}
+
+/* ---------- Fotos ---------- */
+.foto { width: 100%; object-fit: cover; display: block; border-radius: .25rem; }
+.foto-pie { margin-top: .85rem; font-family: "Playfair Display", Georgia, serif; font-size: 1.35rem; }
+.foto-casa { height: 300px; }
+.foto-alta { height: 380px; }
+.foto-panoramica { height: 260px; }
+.foto-lateral { height: 100%; min-height: 520px; }
+.foto-natural { height: auto; max-width: 520px; margin-inline: auto; }
+@media (min-width: 768px) {
+    .foto-casa { height: 400px; }
+    .foto-alta { height: 460px; }
+    .foto-panoramica { height: 520px; }
+}
+
+/* ---------- Pasos "Así de fácil" ---------- */
+.paso { border-top: 2px solid #9a4f28; padding-top: 1rem; }
+.paso__numero { font-family: "Playfair Display", Georgia, serif; font-size: 1.75rem; color: var(--senda-acento); line-height: 1; margin-bottom: .35rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn, .red-social, .btn-modo { transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+}

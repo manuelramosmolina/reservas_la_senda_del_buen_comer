@@ -5,7 +5,7 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <h1 class="h3 mb-4">Mi perfil</h1>
+        <h1 class="titulo-grande mb-4">Mi perfil</h1>
 
         {{-- ===== Datos personales ===== --}}
         <section class="card shadow-sm mb-4">
@@ -37,7 +37,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-warning">Guardar cambios</button>
+                    <button type="submit" class="btn btn-cobre">Guardar cambios</button>
                 </form>
             </div>
         </section>
@@ -71,7 +71,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-dark">Cambiar contraseña</button>
+                    <button type="submit" class="btn btn-cobre">Cambiar contraseña</button>
                 </form>
             </div>
         </section>
@@ -82,7 +82,7 @@
                 <h2 class="h5 mb-2">Descargar mis datos</h2>
                 <p class="small text-muted">Descarga un archivo con tus datos de cuenta y el historial de tus reservas
                     (formato JSON), según el derecho de portabilidad del RGPD.</p>
-                <a href="{{ route('perfil.exportar') }}" class="btn btn-outline-dark">Descargar mis datos</a>
+                <a href="{{ route('perfil.exportar') }}" class="btn btn-outline-secondary">Descargar mis datos</a>
             </div>
         </section>
 

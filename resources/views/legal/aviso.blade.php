@@ -4,8 +4,8 @@
 
 @section('content')
 <div class="row justify-content-center">
-    <article class="col-lg-9 bg-white border rounded p-4">
-        <h1 class="h3 mb-3">Aviso legal</h1>
+    <article class="col-lg-9 card card-body p-4 p-md-5">
+        <h1 class="titulo-grande mb-4">Aviso legal</h1>
 
         <p>En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad de la Información y de
             Comercio Electrónico (LSSI), se informa de los datos del titular de este sitio web.</p>

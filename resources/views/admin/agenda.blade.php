@@ -46,7 +46,7 @@
                         · la más próxima: {{ $proxima->fecha->format('d/m') }} a las {{ $proxima->hora }}
                     </span>
                 </div>
-                <button class="btn btn-sm btn-outline-dark" type="button" id="boton-pendientes" data-bs-toggle="collapse"
+                <button class="btn btn-sm btn-outline-secondary" type="button" id="boton-pendientes" data-bs-toggle="collapse"
                         data-bs-target="#lista-pendientes" aria-expanded="false" aria-controls="lista-pendientes">
                     Ver lista
                 </button>
@@ -78,14 +78,14 @@
 
     {{-- ===== Tira de días, con flechas a los lados (← → también con el teclado) ===== --}}
     <div class="d-flex align-items-center gap-2 mb-3">
-    <a href="{{ $anterior }}" id="dia-anterior" data-conservar-posicion class="btn btn-outline-dark flecha-dia flex-shrink-0"
+    <a href="{{ $anterior }}" id="dia-anterior" data-conservar-posicion class="btn btn-outline-secondary flecha-dia flex-shrink-0"
        title="Día anterior (←)" aria-label="Día anterior">&lsaquo;</a>
     <nav class="tira-dias d-flex gap-2 overflow-auto pt-2 pb-2 px-2 flex-grow-1" aria-label="Elegir día">
         @foreach ($tira as $d)
             <a href="{{ $enlace(['fecha' => $d['fecha']]) }}" data-conservar-posicion
                @if ($d['seleccionado']) aria-current="date" id="dia-seleccionado" @endif
                class="dia btn btn-sm text-center position-relative
-                      {{ $d['seleccionado'] ? 'btn-dark' : 'btn-outline-dark' }} {{ $d['cerrado'] ? 'cerrado' : '' }}">
+                      {{ $d['seleccionado'] ? 'btn-cobre' : 'btn-outline-secondary' }} {{ $d['cerrado'] ? 'cerrado' : '' }}">
                 <div class="small">{{ $d['diaSemana'] }}{{ $d['esHoy'] ? ' · hoy' : '' }}</div>
                 <div class="fs-5 fw-bold">{{ $d['numero'] }}</div>
                 <div class="small">
@@ -103,7 +103,7 @@
             </a>
         @endforeach
     </nav>
-    <a href="{{ $siguiente }}" id="dia-siguiente" data-conservar-posicion class="btn btn-outline-dark flecha-dia flex-shrink-0"
+    <a href="{{ $siguiente }}" id="dia-siguiente" data-conservar-posicion class="btn btn-outline-secondary flecha-dia flex-shrink-0"
        title="Día siguiente (→)" aria-label="Día siguiente">&rsaquo;</a>
     </div>
 
@@ -130,7 +130,7 @@
             @foreach ($ocupacion as $nombre => $o)
                 @php $pct = $o['porcentaje']; @endphp
                 <div class="col-md-6">
-                    <div class="border rounded bg-white p-2 px-3 h-100">
+                    <div class="border rounded bg-body-tertiary p-2 px-3 h-100">
                         <div class="d-flex justify-content-between small">
                             <strong>{{ ucfirst($nombre) }} <span class="fw-normal text-muted">{{ $o['horario'] }}</span></strong>
                             <strong>{{ $pct }}%</strong>

@@ -3,11 +3,15 @@
 @section('title', 'Registro · '.config('restaurante.nombre'))
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 mb-3">Crear cuenta</h1>
+<div class="row g-5 align-items-stretch justify-content-center">
+    <div class="col-lg-5 d-none d-lg-block">
+        <x-foto foto="sala" alt="Sala del restaurante con mesas largas y fuego encendido" clase="foto-lateral" tamanos="40vw" class="h-100" />
+    </div>
+    <div class="col-md-10 col-lg-6">
+        <div>
+            <div>
+                <h1 class="titulo-grande mb-2">Crear cuenta</h1>
+                <p class="text-body-secondary mb-4">Con tu cuenta puedes reservar mesa y gestionar tus reservas.</p>
 
                 <form action="{{ route('registro.post') }}" method="POST" novalidate>
                     @csrf
@@ -61,10 +65,10 @@
                         Puedes acceder, rectificar o suprimir tus datos, como se explica en la política de privacidad.
                     </p>
 
-                    <button type="submit" class="btn btn-warning w-100">Registrarme</button>
+                    <button type="submit" class="btn btn-cobre btn-lg w-100">Registrarme</button>
                 </form>
 
-                <p class="mt-3 mb-0 small text-center">
+                <p class="mt-4 mb-0">
                     ¿Ya tienes cuenta? <a href="{{ route('login') }}">Inicia sesión</a>
                 </p>
             </div>

@@ -44,7 +44,7 @@
                     </div>
 
                     <div class="d-grid gap-2 d-sm-flex">
-                        <button type="submit" class="btn btn-warning flex-sm-grow-1">
+                        <button type="submit" class="btn btn-cobre flex-sm-grow-1">
                             {{ $editando ? 'Guardar cambios' : 'Crear mesa' }}
                         </button>
                         <a href="{{ route('admin.mesas.index') }}" class="btn btn-outline-secondary">Volver</a>
