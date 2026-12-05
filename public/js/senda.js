@@ -8,7 +8,8 @@
     function actualizarBotones() {
         const oscuro = html.getAttribute('data-bs-theme') === 'dark';
         document.querySelectorAll('[data-cambiar-modo]').forEach(function (boton) {
-            const texto = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+            // Los textos vienen de la vista (data-texto-*), así salen en el idioma de la página
+            const texto = oscuro ? boton.dataset.textoClaro : boton.dataset.textoOscuro;
             boton.setAttribute('aria-label', texto);
             boton.setAttribute('title', texto);
         });

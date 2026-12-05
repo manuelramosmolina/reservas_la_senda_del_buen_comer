@@ -41,19 +41,19 @@ class CrearReservaRequest extends FormRequest
         $max = config('restaurante.max_comensales');
 
         return [
-            'fecha.required' => 'Elige una fecha.',
-            'fecha.date_format' => 'La fecha no es válida.',
-            'turno.required' => 'Elige un turno.',
-            'turno.in' => 'El turno no es válido.',
-            'hora.required' => 'Elige una hora.',
-            'hora.date_format' => 'La hora no es válida.',
-            'comensales.required' => 'Indica el número de comensales.',
-            'comensales.integer' => 'El número de comensales debe ser un número entero.',
-            'comensales.min' => 'Debe haber al menos 1 comensal.',
-            'comensales.max' => "Como máximo {$max} comensales. Para grupos mayores, llámanos al ".config('restaurante.telefono').'.',
-            'zona.required' => 'Elige una zona.',
-            'zona.in' => 'La zona no es válida.',
-            'notas.max' => 'Las notas no pueden superar los 500 caracteres.',
+            'fecha.required' => __('Elige una fecha.'),
+            'fecha.date_format' => __('La fecha no es válida.'),
+            'turno.required' => __('Elige un turno.'),
+            'turno.in' => __('El turno no es válido.'),
+            'hora.required' => __('Elige una hora.'),
+            'hora.date_format' => __('La hora no es válida.'),
+            'comensales.required' => __('Indica el número de comensales.'),
+            'comensales.integer' => __('El número de comensales debe ser un número entero.'),
+            'comensales.min' => __('Debe haber al menos 1 comensal.'),
+            'comensales.max' => __('Como máximo :max comensales. Para grupos mayores, llámanos al :telefono.', ['max' => $max, 'telefono' => config('restaurante.telefono')]),
+            'zona.required' => __('Elige una zona.'),
+            'zona.in' => __('La zona no es válida.'),
+            'notas.max' => __('Las notas no pueden superar los 500 caracteres.'),
         ];
     }
 }

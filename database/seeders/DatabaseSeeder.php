@@ -10,15 +10,22 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // SOLO para desarrollo/demo: cambia estas contraseñas antes de desplegar.
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@restaurante.test'],
             ['name' => 'Administrador', 'password' => 'Admin123!', 'rol' => 'admin']
         );
 
-        User::updateOrCreate(
+        $cliente = User::updateOrCreate(
             ['email' => 'cliente@restaurante.test'],
             ['name' => 'Cliente Demo', 'password' => 'Cliente123!', 'rol' => 'cliente']
         );
+
+        // Los usuarios de prueba ya tienen el correo confirmado
+        foreach ([$admin, $cliente] as $usuario) {
+            if (! $usuario->hasVerifiedEmail()) {
+                $usuario->markEmailAsVerified();
+            }
+        }
 
         $this->call(MesaSeeder::class);
     }

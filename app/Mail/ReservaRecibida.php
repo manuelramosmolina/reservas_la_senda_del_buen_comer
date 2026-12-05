@@ -19,7 +19,7 @@ class ReservaRecibida extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Hemos recibido tu reserva · '.config('restaurante.nombre'));
+        return new Envelope(subject: __('Hemos recibido tu reserva').' · '.config('restaurante.nombre'));
     }
 
     public function content(): Content

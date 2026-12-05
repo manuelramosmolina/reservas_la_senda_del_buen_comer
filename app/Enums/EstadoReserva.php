@@ -26,15 +26,15 @@ enum EstadoReserva: string
         };
     }
 
-    /** Texto para mostrar al usuario. */
+    /** Texto para mostrar al usuario (en el idioma activo). */
     public function etiqueta(): string
     {
         return match ($this) {
-            self::Pendiente => 'Pendiente',
-            self::Confirmada => 'Confirmada',
-            self::Rechazada => 'Rechazada',
-            self::Cancelada => 'Cancelada',
-            self::NoPresentado => 'No presentado',
+            self::Pendiente => __('Pendiente'),
+            self::Confirmada => __('Confirmada'),
+            self::Rechazada => __('Rechazada'),
+            self::Cancelada => __('Cancelada'),
+            self::NoPresentado => __('No presentado'),
         };
     }
 

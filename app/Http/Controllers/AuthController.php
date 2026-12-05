@@ -22,18 +22,23 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ], [
-            'email.required' => 'Introduce tu correo electrónico.',
-            'email.email' => 'El correo no tiene un formato válido.',
-            'password.required' => 'Introduce tu contraseña.',
+            'email.required' => __('Introduce tu correo electrónico.'),
+            'email.email' => __('El correo no tiene un formato válido.'),
+            'password.required' => __('Introduce tu contraseña.'),
         ]);
 
         if (! Auth::attempt($credenciales, $request->boolean('recordar'))) {
             return back()
-                ->withErrors(['email' => 'Las credenciales no son correctas.'])
+                ->withErrors(['email' => __('Las credenciales no son correctas.')])
                 ->onlyInput('email');
         }
 
         $request->session()->regenerate(); // evita fijación de sesión
+
+        // Si no ha elegido idioma en esta visita, se usa el de su cuenta
+        if (! $request->session()->has('idioma')) {
+            $request->session()->put('idioma', $request->user()->idioma);
+        }
 
         return redirect()->route('panel');
     }
@@ -54,13 +59,21 @@ class AuthController extends Controller
             'telefono' => $datos['telefono'] ?? null,
             'password' => $datos['password'], // se cifra con el cast "hashed" del modelo
             'rol' => 'cliente',
+            'idioma' => app()->getLocale(), // el idioma en el que estaba navegando
             'privacidad_aceptada_at' => now(), // prueba del consentimiento (art. 7 RGPD)
         ]);
 
         Auth::login($usuario);
         $request->session()->regenerate();
 
-        return redirect()->route('panel')->with('exito', '¡Cuenta creada! Ya puedes hacer tu reserva.');
+        // Hasta que confirme su correo puede entrar y navegar, pero no reservar (middleware "verified")
+        if (! $usuario->enviarVerificacion()) {
+            return redirect()->route('verification.notice')
+                ->with('error', __('Tu cuenta está creada, pero no hemos podido enviarte el email de confirmación. Pulsa «Reenviar el email» en unos minutos.'));
+        }
+
+        return redirect()->route('verification.notice')
+            ->with('exito', __('¡Cuenta creada! Te hemos enviado un email para confirmar tu correo.'));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -69,6 +82,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('inicio')->with('exito', 'Has cerrado sesión.');
+        return redirect()->route('inicio')->with('exito', __('Has cerrado sesión.'));
     }
 }

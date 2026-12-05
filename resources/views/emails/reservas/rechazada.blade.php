@@ -1,18 +1,18 @@
 <x-mail::message>
-# No hemos podido aceptar tu reserva
+# {{ __('No hemos podido aceptar tu reserva') }}
 
-Hola, {{ $reserva->user->name }}:
+{{ __('Hola, :nombre:', ['nombre' => $reserva->user->name]) }}
 
-Lo sentimos: no podemos atender esta reserva.
+{{ __('Lo sentimos: no podemos atender esta reserva.') }}
 
 @include('emails.reservas._detalle')
 
-Puedes probar con otra fecha, turno o zona, o llamarnos al {{ config('restaurante.telefono') }} y buscamos una alternativa juntos.
+{{ __('Puedes probar con otra fecha, turno o zona, o llamarnos al :telefono y buscamos una alternativa juntos.', ['telefono' => config('restaurante.telefono')]) }}
 
 <x-mail::button :url="route('cliente.reservas.create')" color="primary">
-Hacer otra reserva
+{{ __('Hacer otra reserva') }}
 </x-mail::button>
 
-Un saludo,<br>
+{{ __('Un saludo,') }}<br>
 {{ config('restaurante.nombre_completo') }}
 </x-mail::message>

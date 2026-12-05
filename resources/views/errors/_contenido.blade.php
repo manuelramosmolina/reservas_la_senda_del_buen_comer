@@ -7,12 +7,12 @@
 
         <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
             @if (! empty($recargar))
-                <a href="{{ url()->previous() }}" class="btn btn-cobre px-4">Volver a intentarlo</a>
+                <a href="{{ url()->previous() }}" class="btn btn-cobre px-4">{{ __('Volver a intentarlo') }}</a>
             @endif
             @auth
-                <a href="{{ route('panel') }}" class="btn {{ empty($recargar) ? 'btn-cobre' : 'btn-outline-secondary' }} px-4">Ir a mi zona</a>
+                <a href="{{ route('panel') }}" class="btn {{ empty($recargar) ? 'btn-cobre' : 'btn-outline-secondary' }} px-4">{{ __('Ir a mi zona') }}</a>
             @endauth
-            <a href="{{ route('inicio') }}" class="btn btn-outline-secondary px-4">Volver a la portada</a>
+            <a href="{{ route('inicio') }}" class="btn btn-outline-secondary px-4">{{ __('Volver a la portada') }}</a>
         </div>
     </div>
 </div>

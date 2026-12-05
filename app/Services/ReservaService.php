@@ -31,7 +31,7 @@ class ReservaService
         $comensales = (int) $datos['comensales'];
 
         if (! in_array($datos['zona'], config('restaurante.zonas'), true)) {
-            throw ValidationException::withMessages(['zona' => 'Zona no válida.']);
+            throw ValidationException::withMessages(['zona' => __('Zona no válida.')]);
         }
 
         if ($error = $this->disponibilidad->validarSolicitud($fecha, $datos['turno'], $datos['hora'], $comensales)) {
@@ -47,10 +47,10 @@ class ReservaService
 
             if ($mesas === null) {
                 $alternativas = $this->disponibilidad->alternativas($fecha, $datos['turno'], $comensales, $datos['zona']);
-                $mensaje = "No quedan mesas en {$datos['zona']} para la {$datos['turno']} de ese día.";
-                $mensaje .= $alternativas
-                    ? ' Sí hay sitio en: '.implode(', ', $alternativas).'.'
-                    : ' Ese día está completo; prueba otra fecha.';
+                $mensaje = __('No quedan mesas en :zona para la :turno de ese día.', ['zona' => __($datos['zona']), 'turno' => __($datos['turno'])]);
+                $mensaje .= ' '.($alternativas
+                    ? __('Sí hay sitio en: :opciones.', ['opciones' => implode(', ', $alternativas)])
+                    : __('Ese día está completo; prueba otra fecha.'));
 
                 throw ValidationException::withMessages(['comensales' => $mensaje]);
             }

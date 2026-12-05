@@ -76,8 +76,10 @@ class ReservaController extends Controller
 
         return redirect()
             ->route('cliente.reservas.index')
-            ->with('exito', 'Reserva enviada para el '.$reserva->fecha->format('d/m/Y')
-                ." a las {$reserva->hora}. Te avisaremos cuando el restaurante la confirme.");
+            ->with('exito', __('Reserva enviada para el :fecha a las :hora. Te avisaremos cuando el restaurante la confirme.', [
+                'fecha' => $reserva->fecha->format('d/m/Y'),
+                'hora' => $reserva->hora,
+            ]));
     }
 
     /** Cancela una reserva propia. */
@@ -87,13 +89,14 @@ class ReservaController extends Controller
         abort_unless($reserva->user_id === $request->user()->id, 403);
 
         if (! $reserva->esCancelable()) {
-            return back()->with('error', 'Esta reserva ya no se puede cancelar online (solo hasta '
-                .config('restaurante.horas_minimas_cancelacion').' horas antes). Llámanos al '
-                .config('restaurante.telefono').'.');
+            return back()->with('error', __('Esta reserva ya no se puede cancelar online (solo hasta :horas horas antes). Llámanos al :telefono.', [
+                'horas' => config('restaurante.horas_minimas_cancelacion'),
+                'telefono' => config('restaurante.telefono'),
+            ]));
         }
 
         $this->reservas->cambiarEstado($reserva, EstadoReserva::Cancelada);
 
-        return back()->with('exito', 'Reserva cancelada.');
+        return back()->with('exito', __('Reserva cancelada.'));
     }
 }

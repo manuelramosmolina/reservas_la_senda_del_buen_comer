@@ -26,9 +26,23 @@ class PerfilController extends Controller
     /** Rectificación: nombre, email y teléfono. */
     public function actualizarDatos(PerfilRequest $request): RedirectResponse
     {
-        $request->user()->update($request->validated());
+        $usuario = $request->user();
+        $usuario->fill($request->validated());
 
-        return back()->with('exito', 'Tus datos se han actualizado.');
+        // Si cambia el correo, hay que volver a confirmarlo antes de reservar
+        $cambiaEmail = $usuario->isDirty('email');
+        if ($cambiaEmail) {
+            $usuario->email_verified_at = null;
+        }
+        $usuario->save();
+
+        if ($cambiaEmail) {
+            $usuario->enviarVerificacion();
+
+            return back()->with('exito', __('Tus datos se han actualizado. Te hemos enviado un email para confirmar el nuevo correo.'));
+        }
+
+        return back()->with('exito', __('Tus datos se han actualizado.'));
     }
 
     /** Cambio de contraseña: exige la actual. */
@@ -38,18 +52,18 @@ class PerfilController extends Controller
             'password_actual' => ['required', 'current_password'],
             'password' => ['required', 'string', 'confirmed', 'different:password_actual', Password::defaults()],
         ], [
-            'password_actual.required' => 'Introduce tu contraseña actual.',
-            'password_actual.current_password' => 'La contraseña actual no es correcta.',
-            'password.required' => 'Introduce la nueva contraseña.',
-            'password.min' => 'La nueva contraseña debe tener al menos 8 caracteres.',
-            'password.confirmed' => 'Las contraseñas nuevas no coinciden.',
-            'password.different' => 'La nueva contraseña debe ser distinta de la actual.',
+            'password_actual.required' => __('Introduce tu contraseña actual.'),
+            'password_actual.current_password' => __('La contraseña actual no es correcta.'),
+            'password.required' => __('Introduce la nueva contraseña.'),
+            'password.min' => __('La nueva contraseña debe tener al menos 8 caracteres.'),
+            'password.confirmed' => __('Las contraseñas nuevas no coinciden.'),
+            'password.different' => __('La nueva contraseña debe ser distinta de la actual.'),
         ]);
 
         // Se cifra con el cast "hashed" del modelo
         $request->user()->update(['password' => $request->input('password')]);
 
-        return back()->with('exito', 'Tu contraseña se ha cambiado.');
+        return back()->with('exito', __('Tu contraseña se ha cambiado.'));
     }
 
     /** Portabilidad: descarga de los datos del usuario y su historial en JSON. */
@@ -92,15 +106,15 @@ class PerfilController extends Controller
         $request->validateWithBag('borrar', [
             'password_confirmar' => ['required', 'current_password'],
         ], [
-            'password_confirmar.required' => 'Introduce tu contraseña para confirmar.',
-            'password_confirmar.current_password' => 'La contraseña no es correcta.',
+            'password_confirmar.required' => __('Introduce tu contraseña para confirmar.'),
+            'password_confirmar.current_password' => __('La contraseña no es correcta.'),
         ]);
 
         $usuario = $request->user();
 
         // El restaurante no puede quedarse sin nadie que gestione el panel
         if ($usuario->esAdmin() && User::where('rol', 'admin')->count() <= 1) {
-            return back()->with('error', 'Eres el único administrador: crea otro administrador antes de borrar tu cuenta.');
+            return back()->with('error', __('Eres el único administrador: crea otro administrador antes de borrar tu cuenta.'));
         }
 
         Auth::logout();
@@ -109,6 +123,6 @@ class PerfilController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('inicio')->with('exito', 'Tu cuenta y tus reservas se han borrado.');
+        return redirect()->route('inicio')->with('exito', __('Tu cuenta y tus reservas se han borrado.'));
     }
 }

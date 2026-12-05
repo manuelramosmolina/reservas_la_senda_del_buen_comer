@@ -1,8 +1,8 @@
 <x-mail::table>
-| Tu reserva | |
+| {{ __('Tu reserva') }} | |
 |:-----------|:--|
-| Día | {{ ucfirst($reserva->fecha->copy()->locale('es')->isoFormat('dddd D [de] MMMM')) }} |
-| Hora | {{ $reserva->hora }} ({{ $reserva->turno }}) |
-| Comensales | {{ $reserva->comensales }} |
-| Zona | {{ ucfirst($reserva->zona) }} |
+| {{ __('Día') }} | {{ ucfirst($reserva->fecha->copy()->locale(app()->getLocale())->isoFormat(__('dddd D [de] MMMM'))) }} |
+| {{ __('Hora') }} | {{ $reserva->hora }} ({{ __($reserva->turno) }}) |
+| {{ __('Comensales') }} | {{ $reserva->comensales }} |
+| {{ __('Zona') }} | {{ ucfirst(__($reserva->zona)) }} |
 </x-mail::table>

@@ -27,9 +27,25 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-<a href="#contenido" class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-cobre">Saltar al contenido</a>
+<a href="#contenido" class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-cobre">{{ __('Saltar al contenido') }}</a>
 
 <x-cabecera />
+
+{{-- Aviso para el cliente que aún no ha confirmado su correo: puede navegar, pero no reservar.
+     Al administrador no se le muestra: él no reserva y el panel no exige el correo confirmado. --}}
+@auth
+    @if (! auth()->user()->esAdmin() && ! auth()->user()->hasVerifiedEmail() && ! request()->routeIs('verification.notice'))
+        <div class="alert alert-warning rounded-0 border-0 border-bottom mb-0 py-2 small" role="status">
+            <div class="container d-flex flex-wrap align-items-center column-gap-2">
+                <span>{{ __('Confirma tu correo para poder reservar.') }} {!! __('Te enviamos un enlace a :email.', ['email' => '<strong class="text-break">'.e(auth()->user()->email).'</strong>']) !!}</span>
+                <form action="{{ route('verification.send') }}" method="POST" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-link btn-sm p-0 align-baseline fw-semibold">{{ __('Reenviar el email') }}</button>
+                </form>
+            </div>
+        </div>
+    @endif
+@endauth
 
 {{-- Las páginas con fotos a todo el ancho (portada, entrar, reservar) usan @section('ancho', 'completo') --}}
 <main id="contenido" class="flex-grow-1 @unless (\Illuminate\Support\Facades\View::hasSection('ancho')) container py-4 py-lg-5 @endunless">
@@ -48,7 +64,7 @@
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-success flex-shrink-0" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
                         {{ session('exito') }}
                     </div>
-                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="{{ __('Cerrar') }}"></button>
                 </div>
             </div>
         @endif
@@ -59,7 +75,7 @@
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-danger flex-shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
                         {{ session('error') }}
                     </div>
-                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="{{ __('Cerrar') }}"></button>
                 </div>
             </div>
         @endif

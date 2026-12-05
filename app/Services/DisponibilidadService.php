@@ -22,13 +22,14 @@ class DisponibilidadService
     public function motivoCierre(CarbonInterface $fecha): ?string
     {
         if (in_array($fecha->dayOfWeekIso, config('restaurante.dias_cerrados'), true)) {
-            return 'El restaurante cierra ese día de la semana.';
+            return __('El restaurante cierra ese día de la semana.');
         }
 
         $bloqueo = DiaBloqueado::whereDate('fecha', $fecha->toDateString())->first();
         if ($bloqueo) {
-            return 'El restaurante permanece cerrado ese día'
-                .($bloqueo->motivo ? " ({$bloqueo->motivo})." : '.');
+            return $bloqueo->motivo
+                ? __('El restaurante permanece cerrado ese día (:motivo).', ['motivo' => $bloqueo->motivo])
+                : __('El restaurante permanece cerrado ese día.');
         }
 
         return null;
@@ -53,17 +54,17 @@ class DisponibilidadService
         $hoy = Carbon::today();
 
         if ($fecha->copy()->startOfDay()->lt($hoy)) {
-            return ['fecha', 'No se puede reservar en una fecha pasada.'];
+            return ['fecha', __('No se puede reservar en una fecha pasada.')];
         }
 
         $limite = config('restaurante.dias_antelacion');
         if ($fecha->copy()->startOfDay()->gt($hoy->copy()->addDays($limite))) {
-            return ['fecha', "Solo se puede reservar con un máximo de {$limite} días de antelación."];
+            return ['fecha', __('Solo se puede reservar con un máximo de :dias días de antelación.', ['dias' => $limite])];
         }
 
         $max = config('restaurante.max_comensales');
         if ($comensales < 1 || $comensales > $max) {
-            return ['comensales', "El número de comensales debe estar entre 1 y {$max}."];
+            return ['comensales', __('El número de comensales debe estar entre 1 y :max.', ['max' => $max])];
         }
 
         if ($motivo = $this->motivoCierre($fecha)) {
@@ -72,18 +73,18 @@ class DisponibilidadService
 
         $turnos = $this->turnosDeFecha($fecha);
         if (! isset($turnos[$turno])) {
-            return ['turno', 'Ese turno no está disponible para la fecha elegida.'];
+            return ['turno', __('Ese turno no está disponible para la fecha elegida.')];
         }
 
         [$inicio, $fin] = $turnos[$turno];
         if ($hora < $inicio || $hora > $fin) {
-            return ['hora', "La hora debe estar entre las {$inicio} y las {$fin}."];
+            return ['hora', __('La hora debe estar entre las :inicio y las :fin.', ['inicio' => $inicio, 'fin' => $fin])];
         }
 
         // Para hoy, la hora tiene que quedar a un mínimo de minutos vista
         $minimo = config('restaurante.minutos_minimos_antelacion', 0);
         if (Carbon::parse($fecha->toDateString().' '.$hora)->lt(now()->addMinutes($minimo))) {
-            return ['hora', "Esa hora ya ha pasado o está demasiado cerca. Reserva con al menos {$minimo} minutos de antelación."];
+            return ['hora', __('Esa hora ya ha pasado o está demasiado cerca. Reserva con al menos :minutos minutos de antelación.', ['minutos' => $minimo])];
         }
 
         return null;
@@ -104,7 +105,7 @@ class DisponibilidadService
                     continue; // es la opción que ya está llena
                 }
                 if ($this->hayDisponibilidad($fecha, $otroTurno, $comensales, $otraZona)) {
-                    $opciones[] = "{$otraZona} ({$otroTurno})";
+                    $opciones[] = __($otraZona).' ('.__($otroTurno).')';
                 }
             }
         }

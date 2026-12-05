@@ -2,14 +2,18 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
-class User extends Authenticatable
+/** El usuario debe confirmar su correo (email con enlace firmado) antes de poder reservar. */
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -25,6 +29,7 @@ class User extends Authenticatable
         'password',
         'rol',
         'telefono',
+        'idioma',
         'privacidad_aceptada_at',
     ];
 
@@ -60,6 +65,29 @@ class User extends Authenticatable
     public function esAdmin(): bool
     {
         return $this->rol === 'admin';
+    }
+
+    /** Idioma en el que se le envían los emails (Laravel lo usa al enviar correos y notificaciones). */
+    public function preferredLocale(): string
+    {
+        return $this->idioma ?: config('app.locale');
+    }
+
+    /**
+     * Envía el email para confirmar el correo. Si el envío falla (SMTP caído, credenciales mal puestas...),
+     * no rompe el registro: se apunta en el log y el usuario puede pedir que se reenvíe.
+     */
+    public function enviarVerificacion(): bool
+    {
+        try {
+            $this->sendEmailVerificationNotification();
+
+            return true;
+        } catch (Throwable $excepcion) {
+            Log::warning("No se pudo enviar el email de verificación al usuario {$this->id}: {$excepcion->getMessage()}");
+
+            return false;
+        }
     }
 
     /** Primera palabra del nombre, para la cabecera: «Francisco Javier López» → «Francisco». */

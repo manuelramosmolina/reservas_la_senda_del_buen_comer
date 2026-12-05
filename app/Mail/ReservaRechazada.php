@@ -19,7 +19,7 @@ class ReservaRechazada extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'No hemos podido aceptar tu reserva · '.config('restaurante.nombre'));
+        return new Envelope(subject: __('No hemos podido aceptar tu reserva').' · '.config('restaurante.nombre'));
     }
 
     public function content(): Content

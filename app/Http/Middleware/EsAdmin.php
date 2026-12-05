@@ -11,7 +11,7 @@ class EsAdmin
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->user() || $request->user()->rol !== 'admin') {
-            abort(403, 'Acceso solo para administradores.');
+            abort(403, __('Acceso solo para administradores.'));
         }
 
         return $next($request);

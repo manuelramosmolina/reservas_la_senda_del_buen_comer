@@ -1,10 +1,10 @@
 {{-- Página independiente: no usa el layout porque el error puede venir de la base de datos o de la sesión --}}
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Error del servidor · {{ config('restaurante.nombre') }}</title>
+    <title>{{ __('Error del servidor') }} · {{ config('restaurante.nombre') }}</title>
     <script>
         (function () {
             var modo = null;
@@ -22,10 +22,9 @@
 <body class="d-flex align-items-center min-vh-100">
     <main class="container text-center py-5">
         <p class="display-1 fw-bold text-cobre mb-0">500</p>
-        <h1 class="titulo-grande mb-3">Algo ha fallado en el servidor</h1>
-        <p class="text-muted mb-4">No es culpa tuya. Prueba de nuevo en unos minutos o llámanos al
-            {{ config('restaurante.telefono') }} para reservar.</p>
-        <a href="/" class="btn btn-cobre px-4">Volver a la portada</a>
+        <h1 class="titulo-grande mb-3">{{ __('Algo ha fallado en el servidor') }}</h1>
+        <p class="text-muted mb-4">{{ __('No es culpa tuya. Prueba de nuevo en unos minutos o llámanos al :telefono para reservar.', ['telefono' => config('restaurante.telefono')]) }}</p>
+        <a href="/" class="btn btn-cobre px-4">{{ __('Volver a la portada') }}</a>
     </main>
 </body>
 </html>

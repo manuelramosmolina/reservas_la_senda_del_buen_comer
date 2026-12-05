@@ -37,12 +37,12 @@ class PerfilRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Introduce tu nombre.',
-            'name.max' => 'El nombre es demasiado largo.',
-            'email.required' => 'Introduce tu correo electrónico.',
-            'email.email' => 'El correo no tiene un formato válido.',
-            'email.unique' => 'Ya existe otra cuenta con ese correo.',
-            'telefono.regex' => 'Introduce un teléfono español válido (9 dígitos).',
+            'name.required' => __('Introduce tu nombre.'),
+            'name.max' => __('El nombre es demasiado largo.'),
+            'email.required' => __('Introduce tu correo electrónico.'),
+            'email.email' => __('El correo no tiene un formato válido.'),
+            'email.unique' => __('Ya existe otra cuenta con ese correo.'),
+            'telefono.regex' => __('Introduce un teléfono español válido (9 dígitos).'),
         ];
     }
 }

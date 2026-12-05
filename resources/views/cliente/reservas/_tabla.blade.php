@@ -10,11 +10,11 @@
                     <span class="badge text-bg-{{ $reserva->estado->color() }}">{{ $reserva->estado->etiqueta() }}</span>
                 </div>
                 <div class="small">
-                    {{ ucfirst($reserva->turno) }} · {{ $reserva->comensales }} pers. · {{ ucfirst($reserva->zona) }} ·
-                    Mesa(s): {{ $reserva->mesas->pluck('nombre')->join(', ') ?: '—' }}
+                    {{ ucfirst(__($reserva->turno)) }} · {{ $reserva->comensales }} {{ __('pers.') }} · {{ ucfirst(__($reserva->zona)) }} ·
+                    {{ __('Mesa(s)') }}: {{ $reserva->mesas->pluck('nombre')->join(', ') ?: '—' }}
                 </div>
                 @if ($reserva->notas)
-                    <div class="small text-muted mt-1">Notas: {{ $reserva->notas }}</div>
+                    <div class="small text-muted mt-1">{{ __('Notas') }}: {{ $reserva->notas }}</div>
                 @endif
                 @if ($acciones && $reserva->esCancelable())
                     @include('cliente.reservas._cancelar', ['reserva' => $reserva, 'clase' => 'mt-2'])
@@ -29,28 +29,28 @@
     <table class="table table-hover align-middle border">
         <thead>
             <tr>
-                <th>Fecha</th>
-                <th>Turno</th>
-                <th>Hora</th>
-                <th>Personas</th>
-                <th>Zona</th>
-                <th>Mesa(s)</th>
-                <th>Estado</th>
-                @if ($acciones) <th class="text-end">Acciones</th> @endif
+                <th>{{ __('Fecha') }}</th>
+                <th>{{ __('Turno') }}</th>
+                <th>{{ __('Hora') }}</th>
+                <th>{{ __('Personas') }}</th>
+                <th>{{ __('Zona') }}</th>
+                <th>{{ __('Mesa(s)') }}</th>
+                <th>{{ __('Estado') }}</th>
+                @if ($acciones) <th class="text-end">{{ __('Acciones') }}</th> @endif
             </tr>
         </thead>
         <tbody>
             @foreach ($reservas as $reserva)
                 <tr>
                     <td class="text-nowrap">{{ $reserva->fecha->format('d/m/Y') }}</td>
-                    <td>{{ ucfirst($reserva->turno) }}</td>
+                    <td>{{ ucfirst(__($reserva->turno)) }}</td>
                     <td>{{ $reserva->hora }}</td>
                     <td>{{ $reserva->comensales }}</td>
-                    <td>{{ ucfirst($reserva->zona) }}</td>
+                    <td>{{ ucfirst(__($reserva->zona)) }}</td>
                     <td>
                         {{ $reserva->mesas->pluck('nombre')->join(', ') ?: '—' }}
                         @if ($reserva->notas)
-                            <div class="small text-muted">Notas: {{ $reserva->notas }}</div>
+                            <div class="small text-muted">{{ __('Notas') }}: {{ $reserva->notas }}</div>
                         @endif
                     </td>
                     <td>

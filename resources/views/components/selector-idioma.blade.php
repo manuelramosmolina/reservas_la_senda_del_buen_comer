@@ -1,5 +1,5 @@
 {{-- Selector de idioma de la cabecera: ES | EN (el activo, en negrita y subrayado) --}}
-<nav class="idiomas d-flex align-items-center small {{ $attributes->get('class') }}" aria-label="Idioma">
+<nav class="idiomas d-flex align-items-center small {{ $attributes->get('class') }}" aria-label="{{ __('Idioma') }}">
     @foreach (config('restaurante.idiomas') as $codigo => $nombre)
         @if (! $loop->first)
             <span class="text-body-secondary" aria-hidden="true">|</span>

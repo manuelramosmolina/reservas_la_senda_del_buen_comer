@@ -1,18 +1,18 @@
 <x-mail::message>
-# Tu reserva está confirmada
+# {{ __('Tu reserva está confirmada') }}
 
-Hola, {{ $reserva->user->name }}:
+{{ __('Hola, :nombre:', ['nombre' => $reserva->user->name]) }}
 
-¡Te esperamos! El restaurante ha **confirmado** tu reserva.
+{!! __('¡Te esperamos! El restaurante ha **confirmado** tu reserva.') !!}
 
 @include('emails.reservas._detalle')
 
-Te guardamos la mesa {{ config('restaurante.minutos_cortesia') }} minutos. Si vas a llegar más tarde o no puedes venir, avísanos al {{ config('restaurante.telefono') }} o cancela desde «Mis reservas» hasta {{ config('restaurante.horas_minimas_cancelacion') }} horas antes.
+{{ __('Te guardamos la mesa :minutos minutos. Si vas a llegar más tarde o no puedes venir, avísanos al :telefono o cancela desde «Mis reservas» hasta :horas horas antes.', ['minutos' => config('restaurante.minutos_cortesia'), 'telefono' => config('restaurante.telefono'), 'horas' => config('restaurante.horas_minimas_cancelacion')]) }}
 
 <x-mail::button :url="route('cliente.reservas.index')" color="success">
-Ver mis reservas
+{{ __('Ver mis reservas') }}
 </x-mail::button>
 
-Un saludo,<br>
+{{ __('Un saludo,') }}<br>
 {{ config('restaurante.nombre_completo') }}
 </x-mail::message>

@@ -35,16 +35,16 @@ class RegistroRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Introduce tu nombre.',
-            'name.max' => 'El nombre es demasiado largo.',
-            'email.required' => 'Introduce tu correo electrónico.',
-            'email.email' => 'El correo no tiene un formato válido.',
-            'email.unique' => 'Ya existe una cuenta con ese correo.',
-            'telefono.regex' => 'Introduce un teléfono español válido (9 dígitos).',
-            'password.required' => 'Introduce una contraseña.',
-            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
-            'password.confirmed' => 'Las contraseñas no coinciden.',
-            'acepto_privacidad.accepted' => 'Debes aceptar la política de privacidad para crear la cuenta.',
+            'name.required' => __('Introduce tu nombre.'),
+            'name.max' => __('El nombre es demasiado largo.'),
+            'email.required' => __('Introduce tu correo electrónico.'),
+            'email.email' => __('El correo no tiene un formato válido.'),
+            'email.unique' => __('Ya existe una cuenta con ese correo.'),
+            'telefono.regex' => __('Introduce un teléfono español válido (9 dígitos).'),
+            'password.required' => __('Introduce una contraseña.'),
+            'password.min' => __('La contraseña debe tener al menos 8 caracteres.'),
+            'password.confirmed' => __('Las contraseñas no coinciden.'),
+            'acepto_privacidad.accepted' => __('Debes aceptar la política de privacidad para crear la cuenta.'),
         ];
     }
 }

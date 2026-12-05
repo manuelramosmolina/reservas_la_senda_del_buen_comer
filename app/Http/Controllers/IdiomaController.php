@@ -12,6 +12,9 @@ class IdiomaController extends Controller
     {
         $request->session()->put('idioma', $idioma);
 
+        // Si tiene sesión, se guarda también en su cuenta para enviarle los emails en ese idioma
+        $request->user()?->update(['idioma' => $idioma]);
+
         return redirect()->back(fallback: route('inicio'));
     }
 }

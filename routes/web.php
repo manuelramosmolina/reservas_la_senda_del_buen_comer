@@ -7,6 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Cliente\ReservaController;
 use App\Http\Controllers\IdiomaController;
 use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\VerificacionEmailController;
 use Illuminate\Support\Facades\Route;
 
 // ---------- Públicas ----------
@@ -37,6 +38,15 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Confirmación del correo (los nombres de ruta son los que espera Laravel)
+    Route::get('/email/verificar', [VerificacionEmailController::class, 'aviso'])->name('verification.notice');
+    Route::get('/email/verificar/{id}/{hash}', [VerificacionEmailController::class, 'verificar'])
+        ->middleware(['signed', 'throttle:6,1']) // enlace firmado: no se puede falsificar y caduca
+        ->name('verification.verify');
+    Route::post('/email/reenviar', [VerificacionEmailController::class, 'reenviar'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
+
     // Perfil: derechos de rectificación, portabilidad y supresión (RGPD)
     Route::get('/perfil', [PerfilController::class, 'show'])->name('perfil.show');
     Route::put('/perfil', [PerfilController::class, 'actualizarDatos'])->name('perfil.datos');
@@ -51,8 +61,11 @@ Route::middleware('auth')->group(function () {
 
     // Zona del cliente: sus reservas
     Route::get('/mis-reservas', [ReservaController::class, 'index'])->name('cliente.reservas.index');
-    Route::get('/reservas/nueva', [ReservaController::class, 'create'])->name('cliente.reservas.create');
-    Route::post('/reservas', [ReservaController::class, 'store'])->name('cliente.reservas.store');
+    // Para reservar hay que haber confirmado el correo
+    Route::middleware('verified')->group(function () {
+        Route::get('/reservas/nueva', [ReservaController::class, 'create'])->name('cliente.reservas.create');
+        Route::post('/reservas', [ReservaController::class, 'store'])->name('cliente.reservas.store');
+    });
     Route::patch('/reservas/{reserva}/cancelar', [ReservaController::class, 'cancelar'])
         ->name('cliente.reservas.cancelar');
 });

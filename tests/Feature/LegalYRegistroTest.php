@@ -49,7 +49,7 @@ class LegalYRegistroTest extends TestCase
 
     public function test_registro_guarda_cliente_y_fecha_de_aceptacion(): void
     {
-        $this->post('/registro', $this->datosRegistro())->assertRedirect('/panel');
+        $this->post('/registro', $this->datosRegistro())->assertRedirect(route('verification.notice'));
 
         $usuario = User::where('email', 'lucia@example.com')->first();
         $this->assertSame('cliente', $usuario->rol);
