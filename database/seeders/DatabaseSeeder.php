@@ -12,12 +12,12 @@ class DatabaseSeeder extends Seeder
         // SOLO para desarrollo/demo: cambia estas contraseñas antes de desplegar.
         User::updateOrCreate(
             ['email' => 'admin@restaurante.test'],
-            ['name' => 'Administrador', 'password' => 'admin1234', 'rol' => 'admin']
+            ['name' => 'Administrador', 'password' => 'Admin123!', 'rol' => 'admin']
         );
 
         User::updateOrCreate(
             ['email' => 'cliente@restaurante.test'],
-            ['name' => 'Cliente Demo', 'password' => 'cliente1234', 'rol' => 'cliente']
+            ['name' => 'Cliente Demo', 'password' => 'Cliente123!', 'rol' => 'cliente']
         );
 
         $this->call(MesaSeeder::class);

@@ -16,8 +16,8 @@ class LegalYRegistroTest extends TestCase
             'name' => 'Lucía Prueba',
             'email' => 'lucia@example.com',
             'telefono' => '600111222',
-            'password' => 'secreto123',
-            'password_confirmation' => 'secreto123',
+            'password' => 'Secreto123!',
+            'password_confirmation' => 'Secreto123!',
             'acepto_privacidad' => '1',
         ], $extra);
     }
@@ -62,5 +62,38 @@ class LegalYRegistroTest extends TestCase
         $this->post('/registro', $this->datosRegistro(['rol' => 'admin']));
 
         $this->assertSame('cliente', User::where('email', 'lucia@example.com')->value('rol'));
+    }
+
+    public function test_el_registro_rechaza_contrasenas_debiles(): void
+    {
+        $debiles = [
+            'Ab1!xyz',      // menos de 8 caracteres
+            'secreto123!',  // sin mayúsculas
+            'SECRETO123!',  // sin minúsculas
+            'Secreto!!!',   // sin números
+            'Secreto1234',  // sin símbolos
+        ];
+
+        foreach ($debiles as $clave) {
+            $this->from('/registro')
+                ->post('/registro', $this->datosRegistro(['password' => $clave, 'password_confirmation' => $clave]))
+                ->assertRedirect('/registro')
+                ->assertSessionHasErrors('password');
+        }
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_los_requisitos_de_la_contrasena_se_explican_en_espanol(): void
+    {
+        $this->get('/registro')->assertSee('Mínimo 8 caracteres, con mayúsculas, minúsculas, números y algún símbolo');
+
+        $this->from('/registro')->post('/registro', $this->datosRegistro(['password' => 'secreto', 'password_confirmation' => 'secreto']));
+
+        $errores = implode(' ', session('errors')->get('password'));
+        $this->assertStringContainsString('al menos 8 caracteres', $errores);
+        $this->assertStringContainsString('una mayúscula y una minúscula', $errores);
+        $this->assertStringContainsString('al menos un número', $errores);
+        $this->assertStringContainsString('al menos un símbolo', $errores);
     }
 }

@@ -79,12 +79,12 @@ class PerfilTest extends TestCase
         $this->actingAs($this->cliente)
             ->put('/perfil/password', [
                 'password_actual' => 'password',
-                'password' => 'nueva-clave-1',
-                'password_confirmation' => 'nueva-clave-1',
+                'password' => 'Nueva-clave-1',
+                'password_confirmation' => 'Nueva-clave-1',
             ])
             ->assertSessionHas('exito');
 
-        $this->assertTrue(Hash::check('nueva-clave-1', $this->cliente->fresh()->password));
+        $this->assertTrue(Hash::check('Nueva-clave-1', $this->cliente->fresh()->password));
     }
 
     public function test_no_cambia_la_contrasena_si_la_actual_es_incorrecta(): void
@@ -92,8 +92,8 @@ class PerfilTest extends TestCase
         $this->actingAs($this->cliente)
             ->put('/perfil/password', [
                 'password_actual' => 'equivocada',
-                'password' => 'nueva-clave-1',
-                'password_confirmation' => 'nueva-clave-1',
+                'password' => 'Nueva-clave-1',
+                'password_confirmation' => 'Nueva-clave-1',
             ])
             ->assertSessionHasErrorsIn('password', 'password_actual');
 
@@ -160,5 +160,18 @@ class PerfilTest extends TestCase
         $this->actingAs($admin)->delete('/perfil', ['password_confirmar' => 'password']);
 
         $this->assertNull($admin->fresh());
+    }
+
+    public function test_no_cambia_a_una_contrasena_debil(): void
+    {
+        $this->actingAs($this->cliente)
+            ->put('/perfil/password', [
+                'password_actual' => 'password',
+                'password' => 'nuevaclave',
+                'password_confirmation' => 'nuevaclave',
+            ])
+            ->assertSessionHasErrorsIn('password', 'password');
+
+        $this->assertTrue(Hash::check('password', $this->cliente->fresh()->password));
     }
 }

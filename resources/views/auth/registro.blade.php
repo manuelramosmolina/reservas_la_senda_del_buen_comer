@@ -40,14 +40,20 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="password" class="form-label">Contraseña</label>
-                            <input type="password" id="password" name="password"
+                            <input type="password" id="password" name="password" autocomplete="new-password" aria-describedby="ayuda-password"
                                    class="form-control @error('password') is-invalid @enderror" required>
-                            @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            {{-- Se muestran todos los requisitos que faltan, no solo el primero --}}
+                            @error('password')
+                                <div class="invalid-feedback">@foreach ($errors->get('password') as $mensaje)<span class="d-block">{{ $mensaje }}</span>@endforeach</div>
+                            @enderror
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="password_confirmation" class="form-label">Repite la contraseña</label>
                             <input type="password" id="password_confirmation" name="password_confirmation"
-                                   class="form-control" required>
+                                   autocomplete="new-password" class="form-control" required>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <div id="ayuda-password" class="form-text">Mínimo 8 caracteres, con mayúsculas, minúsculas, números y algún símbolo (por ejemplo ! @ # $).</div>
                         </div>
                     </div>
 

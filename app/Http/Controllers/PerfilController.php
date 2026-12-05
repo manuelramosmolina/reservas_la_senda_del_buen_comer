@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 /**
@@ -35,7 +36,7 @@ class PerfilController extends Controller
     {
         $request->validateWithBag('password', [
             'password_actual' => ['required', 'current_password'],
-            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:password_actual'],
+            'password' => ['required', 'string', 'confirmed', 'different:password_actual', Password::defaults()],
         ], [
             'password_actual.required' => 'Introduce tu contraseña actual.',
             'password_actual.current_password' => 'La contraseña actual no es correcta.',
