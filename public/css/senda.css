@@ -37,6 +37,7 @@
     --senda-marco: #ebe2d5;          /* cabecera y pie */
     --senda-marco-borde: #d0c3b3;
     --senda-acento: #9a4f28;         /* cobre: textos destacados */
+    --senda-acento-rgb: 154, 79, 40;
     --senda-campo: #ffffff;          /* fondo de los campos de formulario */
     --senda-tarjeta: #ffffff;
 }
@@ -64,6 +65,7 @@
     --senda-marco: #120f0e;
     --senda-marco-borde: #2e2925;
     --senda-acento: #e0a47a;
+    --senda-acento-rgb: 224, 164, 122;
     --senda-campo: #120f0e;
     --senda-tarjeta: #211d1a;
 }
@@ -125,6 +127,18 @@ h1, h2, .h1, .h2, .display-1, .display-5, .font-serif {
 .btn-modo:hover { color: var(--bs-body-color); background: rgba(var(--bs-body-color-rgb), .06); }
 [data-bs-theme="dark"] .icono-luna,
 [data-bs-theme="light"] .icono-sol { display: none; }
+
+/* Usuario con sesión: píldora con la inicial y el nombre de pila (enlace a Mi perfil) */
+.usuario { padding: .2rem .9rem .2rem .2rem; color: var(--bs-body-color); background: rgba(var(--senda-acento-rgb), .12); border: 1px solid rgba(var(--senda-acento-rgb), .35); }
+.usuario:hover, .usuario.active { color: var(--bs-body-color); border-color: var(--senda-acento); }
+.usuario__inicial { width: 32px; height: 32px; flex-shrink: 0; background: #9a4f28; color: #f4ede3; font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: .95rem; }
+.usuario__nombre { max-width: 9.5em; }
+
+/* Selector de idioma ES | EN */
+.idiomas { gap: .35rem; }
+.idiomas a { color: var(--bs-secondary-color); text-decoration: none; padding: .125rem .2rem; }
+.idiomas a:hover { color: var(--bs-body-color); }
+.idiomas a.activo { color: var(--bs-body-color); font-weight: 600; border-bottom: 2px solid var(--senda-acento); }
 
 .red-social { width: 44px; height: 44px; border: 1px solid var(--senda-marco-borde); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--bs-body-color); }
 .red-social:hover { color: var(--senda-acento); border-color: currentColor; }

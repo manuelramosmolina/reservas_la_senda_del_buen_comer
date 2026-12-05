@@ -28,6 +28,9 @@ return [
 
     'zonas' => ['interior', 'terraza'],
 
+    // Idiomas de la web (código => nombre en su propio idioma). El primero es el de por defecto.
+    'idiomas' => ['es' => 'Español', 'en' => 'English'],
+
     // Días de cierre semanal
     'dias_cerrados' => [1], // lunes
 

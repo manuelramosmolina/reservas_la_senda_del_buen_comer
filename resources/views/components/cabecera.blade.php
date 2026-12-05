@@ -1,4 +1,5 @@
-{{-- Cabecera común: logo, menú según el tipo de usuario y botón de modo claro/oscuro --}}
+{{-- Cabecera común: logo, menú según el tipo de usuario y, pegados al borde derecho,
+     el selector de idioma y el botón de modo claro/oscuro --}}
 <header class="cabecera senda-marco">
     <nav class="navbar navbar-expand-lg py-2" aria-label="Principal">
         <div class="container">
@@ -11,17 +12,19 @@
                 </span>
             </a>
 
-            {{-- En el móvil: menú y modo a la derecha. En escritorio el modo queda el último de la fila --}}
+            {{-- Siempre al final de la fila: idioma y modo (en el móvil, junto al botón del menú) --}}
             <div class="d-flex align-items-center order-lg-last ms-2">
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                <div class="vr d-none d-lg-block mx-3 my-2"></div>
+                <button class="navbar-toggler border-0 me-1" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
                         aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
                     <span class="navbar-toggler-icon"></span>
                 </button>
+                <x-selector-idioma />
                 <x-boton-modo class="ms-1" />
             </div>
 
             <div class="collapse navbar-collapse justify-content-lg-end" id="menu">
-                <ul class="navbar-nav align-items-lg-center gap-lg-3 py-3 py-lg-0">
+                <ul class="navbar-nav align-items-lg-center gap-2 gap-lg-3 py-3 py-lg-0">
                     <li class="nav-item"><a class="nav-link" href="{{ route('inicio') }}#casa">La casa</a></li>
                     @auth
                         @if (auth()->user()->esAdmin())
@@ -31,14 +34,24 @@
                         @else
                             <li class="nav-item"><a class="nav-link @if (request()->routeIs('cliente.reservas.index')) active @endif" href="{{ route('cliente.reservas.index') }}">Mis reservas</a></li>
                         @endif
+
+                        {{-- Usuario con sesión: inicial y nombre de pila en una píldora que lleva a Mi perfil --}}
                         <li class="nav-item">
-                            <a class="nav-link @if (request()->routeIs('perfil.*')) active @endif" href="{{ route('perfil.show') }}"
-                               title="Mi perfil">{{ auth()->user()->name }}</a>
+                            <a class="usuario d-inline-flex align-items-center gap-2 rounded-pill fw-semibold text-decoration-none @if (request()->routeIs('perfil.*')) active @endif"
+                               href="{{ route('perfil.show') }}" title="Mi perfil: {{ auth()->user()->name }}">
+                                <span class="usuario__inicial rounded-circle d-inline-flex align-items-center justify-content-center" aria-hidden="true">{{ auth()->user()->inicial() }}</span>
+                                <span class="usuario__nombre text-truncate">{{ auth()->user()->nombrePila() }}</span>
+                            </a>
                         </li>
                         <li class="nav-item">
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf
-                                <button type="submit" class="btn btn-link nav-link">Salir</button>
+                                <button type="submit" class="btn btn-sm btn-outline-cobre d-inline-flex align-items-center gap-1">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 17l5-5-5-5M21 12H9"/>
+                                    </svg>
+                                    Salir
+                                </button>
                             </form>
                         </li>
                         @unless (auth()->user()->esAdmin())

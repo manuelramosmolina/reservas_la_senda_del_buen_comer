@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['admin' => \App\Http\Middleware\EsAdmin::class]);
+        $middleware->web(append: [\App\Http\Middleware\EstablecerIdioma::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

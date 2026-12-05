@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\MesaController;
 use App\Http\Controllers\Admin\ReservaController as AdminReservaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Cliente\ReservaController;
+use App\Http\Controllers\IdiomaController;
 use App\Http\Controllers\PerfilController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,11 @@ Route::view('/', 'inicio')->name('inicio');
 Route::view('/aviso-legal', 'legal.aviso')->name('legal.aviso');
 Route::view('/privacidad', 'legal.privacidad')->name('legal.privacidad');
 Route::view('/cookies', 'legal.cookies')->name('legal.cookies');
+
+// Idioma de la web (selector ES | EN de la cabecera)
+Route::get('/idioma/{idioma}', IdiomaController::class)
+    ->whereIn('idioma', array_keys(config('restaurante.idiomas')))
+    ->name('idioma');
 
 // ---------- Solo invitados (sin sesión) ----------
 Route::middleware('guest')->group(function () {
