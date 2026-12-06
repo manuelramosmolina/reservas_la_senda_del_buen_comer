@@ -46,6 +46,36 @@ class DisponibilidadService
     }
 
     /**
+     * Primera hora que se puede reservar hoy: ahora + el margen mínimo.
+     * Si ese margen pasa de medianoche, hoy ya no se puede reservar nada ('24:00').
+     */
+    public function horaMinimaHoy(): string
+    {
+        $minima = now()->addMinutes(config('restaurante.minutos_minimos_antelacion', 0));
+
+        return $minima->isSameDay(today()) ? $minima->format('H:i') : '24:00';
+    }
+
+    /**
+     * El día está abierto y le queda al menos una hora reservable.
+     * Para hoy, alguno de sus turnos tiene que terminar después de la hora mínima.
+     */
+    public function quedanHoras(CarbonInterface $fecha): bool
+    {
+        $turnos = $this->turnosDeFecha($fecha); // vacío si cierra (lunes o día bloqueado)
+        if ($turnos === []) {
+            return false;
+        }
+        if (! $fecha->isToday()) {
+            return true;
+        }
+
+        $minima = $this->horaMinimaHoy();
+
+        return collect($turnos)->contains(fn (array $franja) => $franja[1] >= $minima);
+    }
+
+    /**
      * Valida las reglas de la solicitud (no mira mesas).
      * Devuelve [campo, mensaje] si hay error, o null si es válida.
      */

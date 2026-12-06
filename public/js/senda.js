@@ -34,12 +34,14 @@
     }
 
     // ---- Campos de fecha ----
-    // Abre el calendario al pulsar en cualquier parte del campo
+    // Abre el calendario al pulsar en cualquier parte del campo, también en el icono
     // (por defecto algunos navegadores solo lo abren desde el icono).
+    // Se anula la acción normal del clic: si no, al pulsar el icono el navegador abría
+    // el calendario y showPicker lo volvía a cerrar, y parecía que el icono no hacía nada.
     document.addEventListener('click', function (e) {
         const campo = e.target.closest('input[type="date"]');
-        if (campo && typeof campo.showPicker === 'function') {
-            try { campo.showPicker(); } catch (err) { /* navegador sin soporte: se escribe a mano */ }
-        }
+        if (!campo || campo.disabled || campo.readOnly || typeof campo.showPicker !== 'function') return;
+        e.preventDefault();
+        try { campo.showPicker(); } catch (err) { /* navegador sin soporte: se escribe a mano */ }
     });
 })();

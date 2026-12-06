@@ -264,5 +264,7 @@
     "¿Seguro que quieres borrar tu cuenta y todas tus reservas? No se puede deshacer.": "Are you sure you want to delete your account and all your bookings? This cannot be undone.",
     "¿Seguro que quieres cancelar esta reserva?": "Are you sure you want to cancel this booking?",
     "¿Ya tienes cuenta?": "Already have an account?",
-    "Último paso": "Last step"
+    "Último paso": "Last step",
+    "Hoy ya no quedan horas para este turno. Prueba con otro turno u otro día.": "There are no times left today for this service. Try another service or another day.",
+    "Para hoy ya no quedan horas disponibles, elige otro día.": "There are no times left for today. Please choose another day."
 }

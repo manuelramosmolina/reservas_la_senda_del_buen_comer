@@ -151,6 +151,8 @@
     const diasCerrados = @json($diasCerrados);   // [1] = lunes
     const bloqueados   = @json($bloqueados);     // ['2026-12-24', ...]
     const INTERVALO    = 30;                     // minutos entre horas ofrecidas
+    const HOY          = @json($fechaMin);       // fecha del servidor (no la del ordenador del cliente)
+    const MINIMA_HOY   = @json($horaMinimaHoy);  // hoy solo se ofrecen horas desde aquí ('24:00' = ninguna)
     const IDIOMA       = @json(app()->getLocale() === 'en' ? 'en-GB' : 'es-ES');
     // Textos en el idioma de la página (con Js::from: la directiva json de Blade corta el array por las comas)
     const TEXTOS       = {{ Js::from([
@@ -158,6 +160,8 @@
         'cerrado' => __('Ese día el restaurante está cerrado.'),
         'bloqueado' => __('Ese día el restaurante permanece cerrado.'),
         'sinTurno' => __('Ese turno no está disponible ese día.'),
+        'sinHorasTurno' => __('Hoy ya no quedan horas para este turno. Prueba con otro turno u otro día.'),
+        'sinHorasHoy' => __('Para hoy ya no quedan horas disponibles, elige otro día.'),
     ]) }};
 
     const fecha  = document.getElementById('fecha');
@@ -241,8 +245,21 @@
             return;
         }
 
+        let lista = franjas(turnoDia[0], turnoDia[1]);
+        if (fecha.value === HOY) {
+            // Hoy: fuera las horas que ya pasaron o están a menos del margen mínimo
+            lista = lista.filter(h => h >= MINIMA_HOY);
+            if (lista.length === 0) {
+                const turnosDeHoy = Object.values(horarios[diaIso(fecha.value)] || {});
+                const quedaAlguno = turnosDeHoy.some(t => t[1] >= MINIMA_HOY);
+                mostrarHoras([], '');
+                mostrarAviso(quedaAlguno ? TEXTOS.sinHorasTurno : TEXTOS.sinHorasHoy);
+                return;
+            }
+        }
+
         mostrarAviso('');
-        mostrarHoras(franjas(turnoDia[0], turnoDia[1]), '');
+        mostrarHoras(lista, '');
     }
 
     fecha.addEventListener('change', actualizarHoras);

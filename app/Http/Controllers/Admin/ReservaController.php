@@ -60,12 +60,15 @@ class ReservaController extends Controller
             'totalDia' => $delDia->count(),
             'ocupacion' => $this->ocupacion($fecha, $delDia),
             'tira' => $this->tiraDeDias($fecha),
+            // Pendientes que aún se pueden atender: las de hoy cuya hora ya pasó quedan sin confirmar
             'pendientes' => Reserva::with('user')
                 ->where('estado', EstadoReserva::Pendiente->value)
                 ->whereDate('fecha', '>=', today()->toDateString())
                 ->orderBy('fecha')
                 ->orderBy('hora')
-                ->get(),
+                ->get()
+                ->reject(fn (Reserva $r) => $r->yaPaso())
+                ->values(),
             'filtroTurno' => $turno,
             'filtroEstado' => $estado,
         ]);
@@ -155,11 +158,11 @@ class ReservaController extends Controller
         $reservas = Reserva::whereIn('estado', EstadoReserva::ocupantes())
             ->whereDate('fecha', '>=', $inicio->toDateString())
             ->whereDate('fecha', '<=', $fin->toDateString())
-            ->get(['fecha', 'estado']);
+            ->get(['fecha', 'hora', 'estado']);
 
         $activas = $reservas->countBy(fn (Reserva $r) => $r->fecha->format('Y-m-d'));
         $pendientes = $reservas
-            ->filter(fn (Reserva $r) => $r->estado === EstadoReserva::Pendiente)
+            ->filter(fn (Reserva $r) => $r->estado === EstadoReserva::Pendiente && ! $r->yaPaso())
             ->countBy(fn (Reserva $r) => $r->fecha->format('Y-m-d'));
 
         $dias = [];

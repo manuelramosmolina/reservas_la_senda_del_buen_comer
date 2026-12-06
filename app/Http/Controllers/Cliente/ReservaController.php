@@ -50,9 +50,10 @@ class ReservaController extends Controller
             ->map(fn (DiaBloqueado $d) => $d->fecha->format('Y-m-d'))
             ->values();
 
-        // Fecha sugerida: el primer día abierto a partir de hoy
+        // Fecha sugerida: el primer día abierto a partir de hoy al que aún le queden horas
+        // (si hoy ya no da tiempo a reservar, se propone el siguiente día abierto)
         $sugerida = $hoy->copy();
-        while ($sugerida->lte($limite) && $this->disponibilidad->motivoCierre($sugerida) !== null) {
+        while ($sugerida->lte($limite) && ! $this->disponibilidad->quedanHoras($sugerida)) {
             $sugerida->addDay();
         }
 
@@ -60,6 +61,8 @@ class ReservaController extends Controller
             'fechaSugerida' => $sugerida->lte($limite) ? $sugerida->toDateString() : '',
             'fechaMin' => $hoy->toDateString(),
             'fechaMax' => $limite->toDateString(),
+            // Para hoy solo se ofrecen las horas a partir de esta (ahora + margen mínimo)
+            'horaMinimaHoy' => $this->disponibilidad->horaMinimaHoy(),
             'horarios' => config('restaurante.horarios'),
             'diasCerrados' => config('restaurante.dias_cerrados'),
             'bloqueados' => $bloqueados,

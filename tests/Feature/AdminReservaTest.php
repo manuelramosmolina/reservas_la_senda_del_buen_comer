@@ -236,6 +236,61 @@ class AdminReservaTest extends TestCase
         $this->assertNotNull($this->reserva(['hora' => '15:00'])->id);
     }
 
+    // ---------- Reservas de hoy cuya hora ya pasó ----------
+
+    public function test_pendiente_de_hoy_aun_a_tiempo_sigue_en_el_aviso(): void
+    {
+        $this->reserva(); // 01/12 14:00, pendiente
+        Carbon::setTestNow('2026-12-01 12:00:00');
+
+        $this->actingAs($this->admin)->get('/admin?fecha=2026-12-01')
+            ->assertOk()
+            ->assertSee('1 reserva(s) pendiente(s) de confirmar')
+            ->assertSee('value="confirmada"', false);
+    }
+
+    public function test_pendiente_de_hoy_con_la_hora_pasada_queda_sin_confirmar(): void
+    {
+        $this->reserva(); // 01/12 14:00, nadie la confirmó
+        Carbon::setTestNow('2026-12-01 22:30:00');
+
+        $this->actingAs($this->admin)->get('/admin?fecha=2026-12-01')
+            ->assertOk()
+            ->assertSee('Pendientes de confirmar: ninguna')
+            ->assertSee('Quedó sin confirmar')
+            ->assertDontSee('value="confirmada"', false)
+            ->assertDontSee('value="rechazada"', false);
+    }
+
+    public function test_no_se_confirma_ni_rechaza_una_pendiente_cuya_hora_paso(): void
+    {
+        $r = $this->reserva(); // 01/12 14:00
+        Carbon::setTestNow('2026-12-01 22:30:00');
+
+        foreach (['confirmada', 'rechazada'] as $estado) {
+            $this->actingAs($this->admin)
+                ->patch("/admin/reservas/{$r->id}/estado", ['estado' => $estado])
+                ->assertSessionHas('error');
+        }
+        $this->assertSame(EstadoReserva::Pendiente, $r->fresh()->estado);
+    }
+
+    public function test_confirmada_cuya_hora_paso_solo_admite_no_presentado(): void
+    {
+        $r = $this->reserva(); // 01/12 14:00
+        $this->servicio->cambiarEstado($r, EstadoReserva::Confirmada);
+        Carbon::setTestNow('2026-12-01 15:00:00');
+
+        $this->actingAs($this->admin)->get('/admin?fecha=2026-12-01')
+            ->assertDontSee('value="cancelada"', false)
+            ->assertSee('value="ausente"', false);
+
+        $this->actingAs($this->admin)
+            ->patch("/admin/reservas/{$r->id}/estado", ['estado' => 'cancelada'])
+            ->assertSessionHas('error');
+        $this->assertSame(EstadoReserva::Confirmada, $r->fresh()->estado);
+    }
+
     public function test_estado_no_valido(): void
     {
         $r = $this->reserva();

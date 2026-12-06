@@ -47,6 +47,28 @@ class ReservaClienteTest extends TestCase
         ], $extra);
     }
 
+    // ---------- Horas de hoy en el formulario ----------
+
+    public function test_hoy_con_horas_libres_se_sugiere_hoy(): void
+    {
+        Carbon::setTestNow('2026-11-29 22:00:00'); // domingo, la cena acaba a las 23:30
+
+        $this->actingAs($this->cliente)->get('/reservas/nueva')
+            ->assertOk()
+            ->assertSee('value="2026-11-29"', false)
+            ->assertSee('"22:30"', false); // hora mínima de hoy: 22:00 + 30 min
+    }
+
+    public function test_si_hoy_ya_no_quedan_horas_se_sugiere_el_siguiente_dia_abierto(): void
+    {
+        Carbon::setTestNow('2026-11-29 23:10:00'); // domingo: 23:10 + 30 min ya pasa de las 23:30
+
+        $this->actingAs($this->cliente)->get('/reservas/nueva')
+            ->assertOk()
+            ->assertSee('value="2026-12-01"', false) // el lunes 30 cierra: martes 1
+            ->assertSee('"23:40"', false);           // hora mínima de hoy: ya no cabe ninguna de la cena
+    }
+
     public function test_invitado_es_redirigido_al_login(): void
     {
         $this->get('/reservas/nueva')->assertRedirect('/login');

@@ -43,10 +43,13 @@ class Reserva extends Model
         return $this->estado->ocupaMesa() && now()->lt($limite);
     }
 
-    /** Es de un día anterior a hoy: ya solo se puede marcar como "no presentado". */
-    public function esDeUnDiaPasado(): bool
+    /**
+     * Ya llegó la hora de la reserva (aunque sea de hoy). Lo pasado no se reescribe:
+     * a partir de ese momento solo se puede apuntar si el cliente no vino.
+     */
+    public function yaPaso(): bool
     {
-        return $this->fecha->lt(today());
+        return now()->gte($this->momento());
     }
 
     /** El admin puede marcarla como "no presentado" si estaba confirmada y ya pasó la hora. */

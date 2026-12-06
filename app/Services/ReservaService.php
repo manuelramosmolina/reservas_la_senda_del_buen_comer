@@ -86,10 +86,11 @@ class ReservaService
             ]);
         }
 
-        // Lo pasado no se reescribe: de días anteriores solo se apunta quién no vino
-        if ($reserva->esDeUnDiaPasado() && $nuevo !== EstadoReserva::NoPresentado) {
+        // Lo pasado no se reescribe: si ya pasó la hora (aunque sea hoy), solo se apunta quién no vino.
+        // Así no se confirma, rechaza ni cancela una comida que ya pasó (y no le llega al cliente un email sin sentido).
+        if ($reserva->yaPaso() && $nuevo !== EstadoReserva::NoPresentado) {
             throw ValidationException::withMessages([
-                'estado' => 'Es una reserva de un día pasado: solo se puede marcar como «no presentado».',
+                'estado' => 'Ya pasó la hora de esta reserva: solo se puede marcar como «no presentado».',
             ]);
         }
 
