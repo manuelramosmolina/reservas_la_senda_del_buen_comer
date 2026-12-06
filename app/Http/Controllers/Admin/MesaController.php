@@ -13,11 +13,15 @@ class MesaController extends Controller
     /** Mesas agrupadas por zona, con capacidad total. */
     public function index(): View
     {
+        // El nombre se ordena de forma natural (I-9 antes que I-10). Con orderBy('nombre')
+        // se compara como texto, letra a letra, y I-10 quedaba delante de I-9.
         $mesas = Mesa::withCount('reservasFuturasActivas')
-            ->orderBy('zona')
-            ->orderBy('capacidad')
-            ->orderBy('nombre')
             ->get()
+            ->sortBy([
+                ['zona', 'asc'],
+                ['capacidad', 'asc'],
+                fn (Mesa $a, Mesa $b) => strnatcasecmp($a->nombre, $b->nombre),
+            ])
             ->groupBy('zona');
 
         return view('admin.mesas.index', ['mesasPorZona' => $mesas]);

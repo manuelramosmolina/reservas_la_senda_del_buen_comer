@@ -63,6 +63,20 @@ class AdminMesasYDiasTest extends TestCase
             ->assertSessionHasErrors('nombre');
     }
 
+    public function test_mesas_ordenadas_de_forma_natural(): void
+    {
+        // Se crean desordenadas y con dos cifras en una de ellas
+        Mesa::create(['nombre' => 'I-10', 'zona' => 'interior', 'capacidad' => 6]);
+        Mesa::create(['nombre' => 'I-9', 'zona' => 'interior', 'capacidad' => 6]);
+        Mesa::create(['nombre' => 'I-11', 'zona' => 'interior', 'capacidad' => 6]);
+        Mesa::create(['nombre' => 'I-2', 'zona' => 'interior', 'capacidad' => 2]);
+
+        // Primero por capacidad y, dentro de la misma capacidad, I-9 antes que I-10
+        $this->actingAs($this->admin)->get('/admin/mesas')
+            ->assertOk()
+            ->assertSeeInOrder(['I-2', 'I-9', 'I-10', 'I-11']);
+    }
+
     public function test_admin_edita_una_mesa_manteniendo_su_nombre(): void
     {
         $mesa = Mesa::create(['nombre' => 'I-1', 'zona' => 'interior', 'capacidad' => 2]);

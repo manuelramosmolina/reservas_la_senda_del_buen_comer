@@ -76,6 +76,9 @@
         <p class="text-muted small mb-3">Pendientes de confirmar: ninguna. ¡Todo al día!</p>
     @endif
 
+    {{-- ===== Todo lo que depende del día elegido. Al cambiar de día o de filtro solo se
+         sustituye este bloque (sin recargar la página), así la pantalla no parpadea ni salta. ===== --}}
+    <div id="agenda-dia">
     {{-- ===== Tira de días, con flechas a los lados (← → también con el teclado) ===== --}}
     <div class="d-flex align-items-center gap-2 mb-3">
     <a href="{{ $anterior }}" id="dia-anterior" data-conservar-posicion class="btn btn-outline-secondary flecha-dia flex-shrink-0"
@@ -222,37 +225,126 @@
             @endforeach
         @endforeach
     @endif
+    </div>{{-- #agenda-dia --}}
+
+    {{-- Esto va aquí, antes de cargar Bootstrap, para que se aplique antes de pintar la página:
+         si no, primero se ve la lista plegada y arriba del todo, y luego salta. --}}
+    <script>
+    (function () {
+        try {
+            if (localStorage.getItem('agenda-pendientes-abierta') === '1') {
+                const lista = document.getElementById('lista-pendientes');
+                const boton = document.getElementById('boton-pendientes');
+                if (lista && boton) {
+                    lista.classList.add('show');
+                    boton.setAttribute('aria-expanded', 'true');
+                    boton.textContent = 'Ocultar lista';
+                }
+            }
+        } catch (e) {}
+        // Tras confirmar o rechazar (eso sí recarga), volver al mismo sitio de la pantalla
+        try {
+            const guardada = JSON.parse(sessionStorage.getItem('agenda-posicion') || 'null');
+            sessionStorage.removeItem('agenda-posicion');
+            if (guardada && Date.now() - guardada.t < 15000) window.scrollTo(0, guardada.y);
+        } catch (e) {}
+    })();
+    </script>
 @endsection
 
 @push('scripts')
 <script>
 (function () {
-    // ---- Conservar la posición de la pantalla al cambiar de día, filtrar o confirmar/rechazar ----
-    // La página se recarga, pero vuelve al mismo sitio en vez de saltar arriba.
-    const CLAVE_POSICION = 'agenda-posicion';
-    function guardarPosicion() {
-        try {
-            sessionStorage.setItem(CLAVE_POSICION, JSON.stringify({ y: window.scrollY, t: Date.now() }));
-        } catch (e) { /* sin almacenamiento: simplemente no se recuerda */ }
+    const bloque = document.getElementById('agenda-dia');
+
+    // ---- Cambiar de día o de filtro SIN recargar la página ----
+    // Se pide la misma URL al servidor y solo se sustituye el bloque #agenda-dia.
+    // La lista de pendientes y la posición de la pantalla se quedan como están.
+    let peticion = null;
+    function navegar(url, guardarEnHistorial) {
+        if (peticion) peticion.abort();
+        peticion = new AbortController();
+        bloque.setAttribute('aria-busy', 'true');
+        bloque.style.opacity = '.6';
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, signal: peticion.signal })
+            .then(function (r) {
+                if (!r.ok || r.redirected) throw new Error('respuesta inesperada');
+                return r.text();
+            })
+            .then(function (html) {
+                const nuevo = new DOMParser().parseFromString(html, 'text/html');
+                const nuevoBloque = nuevo.getElementById('agenda-dia');
+                if (!nuevoBloque) throw new Error('sin agenda');
+                bloque.innerHTML = nuevoBloque.innerHTML;
+                document.title = nuevo.title;
+                if (guardarEnHistorial) history.pushState({ agenda: true }, '', url);
+                centrarDia();
+            })
+            .catch(function (e) {
+                if (e.name !== 'AbortError') window.location = url; // si algo falla, recarga normal
+            })
+            .finally(function () {
+                bloque.removeAttribute('aria-busy');
+                bloque.style.opacity = '';
+            });
     }
-    document.querySelectorAll('[data-conservar-posicion]').forEach(function (enlace) {
-        enlace.addEventListener('click', guardarPosicion);
+
+    // Botones atrás/adelante del navegador
+    window.addEventListener('popstate', function () { navegar(window.location.href, false); });
+
+    // Un único escuchador para todo el bloque: sigue funcionando aunque se sustituya su contenido
+    bloque.addEventListener('click', function (e) {
+        // Días, flechas, «Hoy» y filtros
+        const enlace = e.target.closest('a[data-conservar-posicion]');
+        if (enlace) {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // abrir en otra pestaña
+            e.preventDefault();
+            navegar(enlace.href, true);
+            return;
+        }
+        // Pulsar en cualquier parte de una reserva abre su ficha (salvo en botones y enlaces)
+        const fila = e.target.closest('[data-href]');
+        if (fila && !e.target.closest('a, button, form, input')) window.location = fila.dataset.href;
     });
-    document.querySelectorAll('main form').forEach(function (form) {
-        form.addEventListener('submit', guardarPosicion);
+
+    // Elegir una fecha en el calendario navega directamente, sin botón "Filtrar"
+    function irAFecha() {
+        const form = document.getElementById('form-saltar');
+        if (!document.getElementById('saltar-fecha').value) return;
+        const url = new URL(form.action);
+        new FormData(form).forEach(function (valor, clave) { url.searchParams.set(clave, valor); });
+        navegar(url.toString(), true);
+    }
+    bloque.addEventListener('change', function (e) {
+        if (e.target.id === 'saltar-fecha') irAFecha();
+    });
+
+    // Confirmar o rechazar sí recarga la página: se guarda la posición para volver al mismo sitio
+    document.querySelectorAll('main').forEach(function (main) {
+        main.addEventListener('submit', function (e) {
+            if (e.target.id === 'form-saltar') { // Intro en el campo de fecha
+                e.preventDefault();
+                irAFecha();
+                return;
+            }
+            try {
+                sessionStorage.setItem('agenda-posicion', JSON.stringify({ y: window.scrollY, t: Date.now() }));
+            } catch (err) {}
+        });
+    });
+
+    // Filas de la lista de pendientes (están fuera del bloque, no se sustituyen)
+    document.querySelectorAll('#lista-pendientes [data-href]').forEach(function (fila) {
+        fila.addEventListener('click', function (e) {
+            if (e.target.closest('a, button, form, input')) return;
+            window.location = fila.dataset.href;
+        });
     });
 
     // ---- Pendientes: plegadas por defecto; si el usuario las abre, se recuerda ----
     const listaPendientes = document.getElementById('lista-pendientes');
     const botonPendientes = document.getElementById('boton-pendientes');
     if (listaPendientes && botonPendientes) {
-        let abierta = false;
-        try { abierta = localStorage.getItem('agenda-pendientes-abierta') === '1'; } catch (e) {}
-        if (abierta) {
-            listaPendientes.classList.add('show'); // sin animación, antes de recolocar la pantalla
-            botonPendientes.setAttribute('aria-expanded', 'true');
-            botonPendientes.textContent = 'Ocultar lista';
-        }
         listaPendientes.addEventListener('show.bs.collapse', function () {
             botonPendientes.textContent = 'Ocultar lista';
             try { localStorage.setItem('agenda-pendientes-abierta', '1'); } catch (e) {}
@@ -263,44 +355,24 @@
         });
     }
 
-    try {
-        const guardada = JSON.parse(sessionStorage.getItem(CLAVE_POSICION) || 'null');
-        sessionStorage.removeItem(CLAVE_POSICION);
-        if (guardada && Date.now() - guardada.t < 15000) {
-            window.scrollTo(0, guardada.y);
-        }
-    } catch (e) {}
-
-    // Pulsar en cualquier parte de una reserva abre su ficha (salvo en botones y enlaces)
-    document.querySelectorAll('[data-href]').forEach(function (fila) {
-        fila.addEventListener('click', function (e) {
-            if (e.target.closest('a, button, form, input')) return;
-            window.location = fila.dataset.href;
-        });
-    });
-
-    // Elegir una fecha en el calendario navega directamente, sin botón "Filtrar"
-    const saltar = document.getElementById('saltar-fecha');
-    saltar.addEventListener('change', function () {
-        if (saltar.value) document.getElementById('form-saltar').submit();
-    });
-
     // Atajos de teclado: ← día anterior, → día siguiente
     document.addEventListener('keydown', function (e) {
         if (e.target.closest('input, textarea, select') || e.altKey || e.ctrlKey || e.metaKey) return;
-        if (e.key === 'ArrowLeft') document.getElementById('dia-anterior').click();
-        if (e.key === 'ArrowRight') document.getElementById('dia-siguiente').click();
+        if (e.key === 'ArrowLeft') document.getElementById('dia-anterior')?.click();
+        if (e.key === 'ArrowRight') document.getElementById('dia-siguiente')?.click();
     });
 
     // Que el día elegido quede centrado en la tira (en móvil se desplaza).
     // Solo se mueve la tira en horizontal; scrollIntoView movía también la página entera.
-    const elegido = document.getElementById('dia-seleccionado');
-    if (elegido) {
+    function centrarDia() {
+        const elegido = document.getElementById('dia-seleccionado');
+        if (!elegido) return;
         const tira = elegido.closest('.tira-dias');
         const caja = tira.getBoundingClientRect();
         const dia = elegido.getBoundingClientRect();
         tira.scrollLeft += (dia.left + dia.width / 2) - (caja.left + caja.width / 2);
     }
+    centrarDia();
 })();
 </script>
 @endpush
