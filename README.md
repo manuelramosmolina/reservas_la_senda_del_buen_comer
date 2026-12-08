@@ -5,7 +5,7 @@ IES Al-Ándalus (Almería) · Curso 2026/2027 · Autor: **Manuel Ramos Molina**
 
 Aplicación web para que los clientes de un restaurante reserven mesa online y el personal gestione la sala desde un panel. Sustituye a las reservas por teléfono: asigna las mesas automáticamente, evita las dobles reservas y avisa al cliente por email.
 
-> Los datos del restaurante que aparecen en la aplicación (nombre, dirección, teléfono, NIF) son **ficticios**: es una demostración para el proyecto. La idea parte de un restaurante real de Alomartes (Granada).
+> Los datos del restaurante que aparecen en la aplicación (nombre, dirección, teléfono, NIF) son **ficticios**: es una demostración para el proyecto.
 
 ## Funcionalidades
 
@@ -58,12 +58,9 @@ docker compose exec app php artisan migrate --seed --force
 
 En el servidor, `.env.docker` lleva `APP_ENV=production` y contraseñas propias para los usuarios de demostración (`DEMO_ADMIN_PASSWORD` y `DEMO_CLIENTE_PASSWORD`): en producción el seeder no permite usar las de ejemplo.
 
-## Usuarios de demostración (solo en local)
+## Usuarios de demostración
 
-| Rol | Email | Contraseña |
-| --- | --- | --- |
-| Administrador | `admin@restaurante.test` | `Admin123!` |
-| Cliente | `cliente@restaurante.test` | `Cliente123!` |
+El seeder crea un administrador (`admin@restaurante.test`) y un cliente (`cliente@restaurante.test`).
 
 En local los emails no se envían: se escriben en `storage/logs/laravel.log` (o en `docker compose logs app`).
 
