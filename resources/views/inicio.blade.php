@@ -58,7 +58,7 @@
     </section>
 
     {{-- ===== Platos ===== --}}
-    <section class="container pb-5" aria-label="{{ __('Algunos platos') }}}}">
+    <section class="container pb-5" aria-label="{{ __('Algunos platos') }}">
         <div class="row g-4">
             <div class="col-md-4"><x-foto foto="chuleton-pizarra" :alt="__('Chuletón a la brasa sobre pizarra')" :titulo="__('Chuletón a la brasa')" clase="foto-alta" /></div>
             <div class="col-md-4"><x-foto foto="verduras-brasa" :alt="__('Verduras a la brasa sobre salsa de pimiento con avellanas')" :titulo="__('Verduras de la huerta a la brasa')" clase="foto-alta" /></div>

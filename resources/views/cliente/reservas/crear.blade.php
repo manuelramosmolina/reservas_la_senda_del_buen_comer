@@ -86,7 +86,7 @@
                             <div class="col-12">
                                 <label for="notas" class="form-label fw-semibold">{{ __('Notas') }} <span class="text-body-secondary fw-normal">({{ __('opcional') }})</span></label>
                                 <textarea id="notas" name="notas" rows="3" maxlength="500"
-                                          placeholder="{{ __('Alergias, trona para bebé, celebración...') }}}}"
+                                          placeholder="{{ __('Alergias, trona para bebé, celebración...') }}"
                                           class="form-control @error('notas') is-invalid @enderror">{{ old('notas') }}</textarea>
                                 @error('notas') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 <div class="form-text">

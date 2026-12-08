@@ -1,0 +1,39 @@
+# Tres contenedores: app (PHP 8.2 + Laravel), web (Nginx) y db (MySQL 8.4).
+# Arranque:  docker compose up -d --build
+# La configuración (contraseñas, APP_KEY, correo...) está en .env.docker, que no se sube a Git.
+
+services:
+  app:
+    build: .
+    image: reservas-app
+    env_file: .env.docker
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy   # espera a que MySQL esté listo
+
+  web:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"        # en local http://localhost:8080 ; en el servidor, WEB_PORT=80
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+  db:
+    image: mysql:8.4
+    env_file: .env.docker
+    restart: unless-stopped
+    volumes:
+      - datos-mysql:/var/lib/mysql    # aquí viven las reservas: sobrevive aunque se borre el contenedor
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  datos-mysql:
