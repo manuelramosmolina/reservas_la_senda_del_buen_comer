@@ -1,59 +1,91 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# La Senda del Buen Comer · Sistema de reservas online
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Proyecto de Fin de Grado** del CFGS **Desarrollo de Aplicaciones Web (DAW)**
+IES Al-Ándalus (Almería) · Curso 2026/2027 · Autor: **Manuel Ramos Molina**
 
-## About Laravel
+Aplicación web para que los clientes de un restaurante reserven mesa online y el personal gestione la sala desde un panel. Sustituye a las reservas por teléfono: asigna las mesas automáticamente, evita las dobles reservas y avisa al cliente por email.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> Los datos del restaurante que aparecen en la aplicación (nombre, dirección, teléfono, NIF) son **ficticios**: es una demostración para el proyecto. La idea parte de un restaurante real de Alomartes (Granada).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Funcionalidades
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Cliente**
+- Registro con contraseña segura y confirmación del correo.
+- Reserva en tres pasos: fecha, turno y hora, comensales y zona (interior o terraza).
+- Asignación automática de mesa (une mesas para grupos) y alternativas si no hay sitio.
+- «Mis reservas» con su estado y cancelación online hasta 2 horas antes.
+- Mi perfil: editar datos, cambiar la contraseña, descargar o borrar la cuenta.
+- Emails de reserva recibida, confirmada y rechazada.
+- Web en español e inglés, modo claro y oscuro, y diseño responsive.
 
-## Learning Laravel
+**Administrador**
+- Agenda del día con tira de 14 días, ocupación por turno y filtros de un clic.
+- Confirmar, rechazar, cancelar y marcar «no presentado».
+- Gestión de mesas y de días cerrados (vacaciones, festivos, eventos).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Tecnologías
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Parte | Tecnología |
+| --- | --- |
+| Backend | PHP 8.2 · Laravel 12 (MVC, Blade) |
+| Frontend | Bootstrap 5.3 · CSS y JavaScript propios |
+| Base de datos | MySQL 8.4 (en local también MariaDB con XAMPP) |
+| Pruebas | PHPUnit (122 pruebas) |
+| Despliegue | Docker Compose: PHP-FPM + Nginx + MySQL |
 
-## Laravel Sponsors
+Las reglas del restaurante (horarios, días de cierre, máximo de comensales, antelación…) están en `config/restaurante.php` y se cambian sin tocar el código.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Instalación en local (XAMPP)
 
-### Premium Partners
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# Crear la base de datos «reservas» (utf8mb4_unicode_ci) y poner sus datos en .env:
+# DB_CONNECTION=mysql, DB_DATABASE=reservas, DB_USERNAME=root, DB_PASSWORD=
+php artisan migrate --seed
+php artisan serve          # http://127.0.0.1:8000
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Con Docker
 
-## Contributing
+```bash
+cp .env.docker.example .env.docker   # rellenar contraseñas y APP_KEY
+docker compose up -d --build
+docker compose exec app php artisan migrate --seed --force
+# http://localhost:8080
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+En el servidor, `.env.docker` lleva `APP_ENV=production` y contraseñas propias para los usuarios de demostración (`DEMO_ADMIN_PASSWORD` y `DEMO_CLIENTE_PASSWORD`): en producción el seeder no permite usar las de ejemplo.
 
-## Code of Conduct
+## Usuarios de demostración (solo en local)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Rol | Email | Contraseña |
+| --- | --- | --- |
+| Administrador | `admin@restaurante.test` | `Admin123!` |
+| Cliente | `cliente@restaurante.test` | `Cliente123!` |
 
-## Security Vulnerabilities
+En local los emails no se envían: se escriben en `storage/logs/laravel.log` (o en `docker compose logs app`).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Pruebas
 
-## License
+```bash
+php artisan test
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Estructura principal
+
+```
+app/Http/Controllers   Controladores (Cliente, Admin, autenticación, perfil, idioma)
+app/Services           Lógica de negocio: disponibilidad, reservas y notificaciones
+app/Enums              Estados de una reserva y sus transiciones
+config/restaurante.php Reglas y datos del restaurante
+resources/views        Vistas Blade
+lang/                  Traducciones (en.json)
+docker/                Configuración de Nginx, PHP y arranque del contenedor
+tests/Feature          Pruebas automáticas
+```
+
+## Documentación
+
+La memoria del proyecto explica el análisis, el diseño (casos de uso, base de datos, arquitectura), las pruebas, el despliegue y los manuales de configuración y de usuario.
