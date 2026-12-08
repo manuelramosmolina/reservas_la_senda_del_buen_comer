@@ -184,3 +184,16 @@ h1, h2, .h1, .h2, .display-1, .display-5, .font-serif {
 @media (prefers-reduced-motion: no-preference) {
     .btn, .red-social, .btn-modo { transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
 }
+
+/* ---- Ver u ocultar la contraseña (botón del ojo, lo añade senda.js) ---- */
+.campo-clave { position: relative; }
+.campo-clave .form-control { padding-right: 3rem; }
+.campo-clave .form-control.is-invalid { padding-right: 5.2rem; background-position: right 3rem center; }
+.campo-clave__boton {
+    position: absolute; top: 50%; right: .4rem; transform: translateY(-50%);
+    display: flex; align-items: center; justify-content: center;
+    width: 2.4rem; height: 2.4rem; padding: 0; border: 0; border-radius: .375rem;
+    background: transparent; color: var(--bs-secondary-color); cursor: pointer;
+}
+.campo-clave__boton:hover { color: var(--bs-body-color); }
+.campo-clave__boton:focus-visible { outline: 0; box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }

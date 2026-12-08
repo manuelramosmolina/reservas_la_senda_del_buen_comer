@@ -25,7 +25,8 @@
     <link href="{{ asset('css/senda.css') }}" rel="stylesheet">
     @stack('styles')
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100"
+      data-texto-mostrar-clave="{{ __('Mostrar contraseña') }}" data-texto-ocultar-clave="{{ __('Ocultar contraseña') }}">
 
 <a href="#contenido" class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-cobre">{{ __('Saltar al contenido') }}</a>
 

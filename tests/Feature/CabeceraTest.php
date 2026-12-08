@@ -32,6 +32,19 @@ class CabeceraTest extends TestCase
             ->assertDontSee('>Entrar<', false);
     }
 
+    public function test_el_boton_para_ver_la_contrasena_tiene_sus_textos_en_cada_idioma(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('data-texto-mostrar-clave="Mostrar contraseña"', false)
+            ->assertSee('data-texto-ocultar-clave="Ocultar contraseña"', false);
+
+        $this->withSession(['idioma' => 'en'])->get('/login')
+            ->assertOk()
+            ->assertSee('data-texto-mostrar-clave="Show password"', false)
+            ->assertSee('data-texto-ocultar-clave="Hide password"', false);
+    }
+
     public function test_el_nombre_de_pila_es_la_primera_palabra_del_nombre(): void
     {
         $this->assertSame('Ana', (new User(['name' => 'Ana']))->nombrePila());

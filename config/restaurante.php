@@ -18,6 +18,15 @@ return [
     'email' => 'reservas@lasendadelbuencomer.test',
     'telefono' => '958 000 000',
 
+    // Contraseñas de los usuarios de demostración que crea el seeder.
+    // Las de aquí son solo para local (están en el repositorio, a la vista de todos).
+    // En el servidor se ponen otras en .env.docker (DEMO_ADMIN_PASSWORD y DEMO_CLIENTE_PASSWORD).
+    'demo' => [
+        // «?:» y no un valor por defecto de env(): así una variable vacía también usa la de ejemplo
+        'admin_password' => env('DEMO_ADMIN_PASSWORD') ?: 'Admin123!',
+        'cliente_password' => env('DEMO_CLIENTE_PASSWORD') ?: 'Cliente123!',
+    ],
+
     'max_comensales' => 10,
     'dias_antelacion' => 30,
 

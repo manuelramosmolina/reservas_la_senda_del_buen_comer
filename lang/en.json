@@ -266,5 +266,7 @@
     "¿Ya tienes cuenta?": "Already have an account?",
     "Último paso": "Last step",
     "Hoy ya no quedan horas para este turno. Prueba con otro turno u otro día.": "There are no times left today for this service. Try another service or another day.",
-    "Para hoy ya no quedan horas disponibles, elige otro día.": "There are no times left for today. Please choose another day."
+    "Para hoy ya no quedan horas disponibles, elige otro día.": "There are no times left for today. Please choose another day.",
+    "Mostrar contraseña": "Show password",
+    "Ocultar contraseña": "Hide password"
 }
