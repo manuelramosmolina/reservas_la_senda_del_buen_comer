@@ -1,6 +1,8 @@
 # La Senda del Buen Comer · Sistema de reservas online
 
-**Proyecto de Fin de Grado** del CFGS **Desarrollo de Aplicaciones Web (DAW)**
+![Sala del restaurante La Senda del Buen Comer](public/img/portada-800.jpg)
+
+**Proyecto de Fin de Grado** del CFGS **Desarrollo de Aplicaciones Web (DAW)**<br>
 IES Al-Ándalus (Almería) · Curso 2026/2027 · Autor: **Manuel Ramos Molina**
 
 Aplicación web para que los clientes de un restaurante reserven mesa online y el personal gestione la sala desde un panel. Sustituye a las reservas por teléfono: asigna las mesas automáticamente, evita las dobles reservas y avisa al cliente por email.
