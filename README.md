@@ -56,8 +56,6 @@ docker compose exec app php artisan migrate --seed --force
 # http://localhost:8080
 ```
 
-En el servidor, `.env.docker` lleva `APP_ENV=production` y contraseñas propias para los usuarios de demostración (`DEMO_ADMIN_PASSWORD` y `DEMO_CLIENTE_PASSWORD`): en producción el seeder no permite usar las de ejemplo.
-
 ## Usuarios de demostración
 
 El seeder crea un administrador (`admin@restaurante.test`) y un cliente (`cliente@restaurante.test`).
