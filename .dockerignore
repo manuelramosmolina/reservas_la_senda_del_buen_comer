@@ -17,5 +17,5 @@ database/*.sqlite
 tests
 .phpunit.cache
 *.log
-docker-compose.yml
+docker-compose*.yml
 Dockerfile

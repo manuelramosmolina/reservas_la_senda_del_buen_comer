@@ -1,6 +1,7 @@
 # Tres contenedores: app (PHP 8.2 + Laravel), web (Nginx) y db (MySQL 8.4).
 # Arranque:  docker compose up -d --build
 # La configuración (contraseñas, APP_KEY, correo...) está en .env.docker, que no se sube a Git.
+# En el servidor, con HTTPS:  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 
 services:
   app:
@@ -20,6 +21,7 @@ services:
     volumes:
       - ./public:/var/www/html/public:ro
       - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/certbot:/var/www/certbot:ro
     depends_on:
       - app
 

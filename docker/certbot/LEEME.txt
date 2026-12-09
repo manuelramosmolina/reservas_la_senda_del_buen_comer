@@ -1,0 +1,1 @@
+# Carpeta para la comprobación de Let's Encrypt (se llena sola al pedir el certificado)

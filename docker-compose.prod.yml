@@ -1,0 +1,12 @@
+# Cambios para el servidor (se suma a docker-compose.yml):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Nginx escucha en 80 y 443 y usa el certificado de Let's Encrypt del servidor.
+
+services:
+  web:
+    ports: !override
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/nginx-https.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
