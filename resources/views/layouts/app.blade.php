@@ -22,7 +22,8 @@
     <link rel="icon" type="image/png" href="{{ asset('img/favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('img/apple-touch-icon.png') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{{ asset('css/senda.css') }}" rel="stylesheet">
+    {{-- ?v= cambia cuando cambia el archivo: así el navegador no se queda con una copia vieja --}}
+    <link href="{{ asset('css/senda.css') }}?v={{ filemtime(public_path('css/senda.css')) }}" rel="stylesheet">
     @stack('styles')
 </head>
 <body class="d-flex flex-column min-vh-100"
@@ -84,7 +85,7 @@
 @endif
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="{{ asset('js/senda.js') }}"></script>
+<script src="{{ asset('js/senda.js') }}?v={{ filemtime(public_path('js/senda.js')) }}"></script>
 @stack('scripts')
 </body>
 </html>

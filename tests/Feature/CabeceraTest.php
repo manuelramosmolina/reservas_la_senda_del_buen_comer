@@ -45,6 +45,14 @@ class CabeceraTest extends TestCase
             ->assertSee('data-texto-ocultar-clave="Hide password"', false);
     }
 
+    public function test_los_archivos_propios_llevan_version_para_no_usar_copias_viejas(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('css/senda.css?v='.filemtime(public_path('css/senda.css')), false)
+            ->assertSee('js/senda.js?v='.filemtime(public_path('js/senda.js')), false);
+    }
+
     public function test_el_nombre_de_pila_es_la_primera_palabra_del_nombre(): void
     {
         $this->assertSame('Ana', (new User(['name' => 'Ana']))->nombrePila());
