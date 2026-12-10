@@ -8,6 +8,7 @@ use App\Http\Controllers\Cliente\ReservaController;
 use App\Http\Controllers\IdiomaController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\VerificacionEmailController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // ---------- Públicas ----------
@@ -55,8 +56,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/perfil', [PerfilController::class, 'borrarCuenta'])->name('perfil.borrar');
 
     // Redirige según el rol
-    Route::get('/panel', function () {
-        return redirect()->route(auth()->user()->esAdmin() ? 'admin.agenda' : 'cliente.reservas.index');
+    Route::get('/panel', function (Request $request) {
+        return redirect()->route($request->user()->esAdmin() ? 'admin.agenda' : 'cliente.reservas.index');
     })->name('panel');
 
     // Zona del cliente: sus reservas
